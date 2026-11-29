@@ -103,14 +103,14 @@ export default function Planner() {
                     <td className="text-right num">{fmtInr(c.spend26)}</td>
                     <td className="text-right num font-semibold">{fmtInt(c.attendees26)}</td>
                     <td className="text-right num">{fmtInr(c.marginal_cost_per_attendee)}</td>
-                    <td><Pill kind={c.flag}>{c.flag}</Pill><div className="text-[10.5px] text-mid max-w-[230px] mt-0.5">{c.reason}</div></td>
+                    <td className="min-w-[260px]"><Pill kind={c.flag}>{c.flag}</Pill><div className="text-[10.5px] text-mid mt-0.5">{c.reason}</div></td>
                     <td><button className="btn !text-[11px]" onClick={() => setTask({ title: `${c.flag === "scale" ? "Scale" : c.flag === "stop" ? "Cut" : "Change"} ${c.channel} (2026)`, description: `Planner (${scenario}): ${fmtInr(c.spend26)} → ${fmtInt(c.attendees26)} attendees, marginal ${fmtInr(c.marginal_cost_per_attendee)}/att. ${c.reason}`, campaign_id: PLAN_ID[c.channel], owner: "" })}>+ Task</button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <ul className="text-[11.5px] text-mid mt-2 space-y-0.5">{p.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
-            <p className="text-[11.5px] text-mid mt-1">Flag rule: Scale if marginal ≤ ₹100 (base ₹/attendee target) and 2025 show-up ≥ 75%; Stop if marginal &gt; ₹250; otherwise Change.</p>
+            <p className="text-[11.5px] text-mid mt-1">Flag rule: Scale if marginal ≤ ₹130 (each extra rupee beats 2025’s blended ₹134/visitor) and 2025 show-up ≥ 75%; Stop if marginal &gt; ₹250 (2.5× the ₹100 base target); otherwise Change.</p>
           </Card>
         </div>
       </div>

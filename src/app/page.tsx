@@ -30,6 +30,7 @@ export default function Overview() {
   const totalDays = 89; // 15 Jan → 13 Apr inclusive
   const series = (s.data ?? []).map((p, i) => ({ ...p, plan: budget ? Math.min(budget, (budget * (i + 1)) / totalDays) : null }));
   const max = f.data ? Math.max(...f.data.stages.map((x) => x.count), 1) : 1;
+  const regPace = Math.min(1, Math.max(0.05, (Date.parse(d.as_of) - Date.parse("2025-01-15")) / (Date.parse("2025-04-11") - Date.parse("2025-01-15"))));
   const gap = t.unique_external_visitors_goal - (d.event_completed ? d.unique_external_visitors : d.pacing.projected_unique_visitors);
 
   return (
@@ -43,12 +44,12 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Kpi label="Unique external visitors ●" value={d.event_completed || d.unique_external_visitors > 0 ? fmtInt(d.unique_external_visitors) : "—"}
+        <Kpi label="Unique ext. visitors ●" value={d.event_completed || d.unique_external_visitors > 0 ? fmtInt(d.unique_external_visitors) : "—"}
           pct={d.vs_target.visitors_pct} tone={tone(d.vs_target.visitors_pct)}
           sub={d.unique_external_visitors > 0 ? <>Goal {fmtInt(t.unique_external_visitors_goal)} · {fmtPct(d.vs_target.visitors_pct)} · {fmtInt(d.registered_visitors)} registered + {fmtInt(d.walkin_visitors)} walk-ins</> : <>Goal {fmtInt(t.unique_external_visitors_goal)} · event on 12–13 Apr</>} />
-        <Kpi label="Registered people ●" value={fmtInt(d.registered_people)} pct={d.vs_target.registrations_pct} tone={tone(d.vs_target.registrations_pct, d.event_completed ? 1 : 0.6)}
+        <Kpi label="Registered people ●" value={fmtInt(d.registered_people)} pct={d.vs_target.registrations_pct} tone={tone(d.vs_target.registrations_pct, regPace)}
           sub={<>Goal {fmtInt(t.registration_goal)} · {fmtPct(d.vs_target.registrations_pct)}</>} />
-        <Kpi label="Identified people ●" value={fmtInt(d.identified)} pct={d.vs_target.identified_pct} tone={tone(d.vs_target.identified_pct, d.event_completed ? 1 : 0.6)}
+        <Kpi label="Identified people ●" value={fmtInt(d.identified)} pct={d.vs_target.identified_pct} tone={tone(d.vs_target.identified_pct, regPace)}
           sub={<>Goal {fmtInt(t.identified_goal)} · {fmtPct(d.vs_target.identified_pct)}</>} />
         <Kpi label="Spend vs budget ●" value={fmtInr(d.spend_inr)} pct={d.vs_target.budget_used_pct} tone={d.vs_target.budget_used_pct !== null && d.vs_target.budget_used_pct > 1 ? "bad" : null}
           sub={<>Budget {fmtInr(budget)} · {fmtPct(d.vs_target.budget_used_pct)} used{d.pacing.spend_vs_plan_pct !== null && !d.event_completed ? ` · ${fmtPct(d.pacing.spend_vs_plan_pct)} of linear pace` : ""}</>} />
@@ -66,7 +67,7 @@ export default function Overview() {
                   <div className="text-[12.5px]">{st.stage}</div>
                   <div className="h-7 bg-[#F2F2F0] rounded-sm relative">
                     <div className="h-full rounded-sm" style={{ width: `${(st.count / max) * 100}%`, background: i === 3 ? "#2B579A" : i === 0 ? "#1F1F22" : "#6B6B70" }} />
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-white mix-blend-difference num">{fmtInt(st.count)}</span>
+                    <span className={`absolute left-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold num ${st.count / max > 0.08 ? "text-white" : "text-ink"}`}>{fmtInt(st.count)}</span>
                   </div>
                   <div className="text-right text-[12px] num text-mid">{st.conv_from_prev === null ? "" : fmtPct(st.conv_from_prev)}</div>
                 </div>

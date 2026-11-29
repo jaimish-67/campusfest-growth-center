@@ -145,6 +145,18 @@ export async function copyRawToWorking(sql: Sql, wipeTasks: boolean) {
     await sql`insert into campaigns (campaign_id, campaign_name, channel, objective, owner_name, budget_inr, status, plan_year, notes, created_at)
       values (${c.id}, ${c.name}, ${c.channel}, ${c.objective}, ${c.owner}, ${c.budget}, 'planned', 2026, ${c.notes}, now())`;
   }
+  const [{ n }] = await sql`select count(*)::int n from tasks`;
+  if (n === 0) {
+    const starters = [
+      ["Pilot club alliances with 10 Chennai college clubs", "Meera Iyer", "2026-01-16", "P01", "Bet 1. Leading indicator: regs per signed club. Scale ≥8 regs/club & ≤₹100/att; stop <3 after 2 waves."],
+      ["Set up WhatsApp T-7/T-1 reminders + QR pass; A/B ₹99 deposit on 50%", "CRM owner (TBD)", "2026-02-27", "P08", "Bet 2. 575 confirmed no-shows in 2025 (77% confirmed show-up). Scale if ≥ +5pp vs control and reg drop <10%."],
+      ["Launch Bring-3 referral tiers", "Dev Malhotra", "2026-01-30", "P02", "Bet 3. Referrals were ₹69/attendee, 79% show-up in 2025. Scale ≥0.4 regs/referrer."],
+      ["Switch ambassador payout to verified check-ins for half the ambassadors", "Meera Iyer", "2026-01-23", "P03", "Bet 4. Ambassadors showed 75% show-up; current incentive rewards registrations."],
+    ];
+    for (const [title, owner, deadline, cid, desc] of starters) {
+      await sql`insert into tasks (title, owner, deadline, campaign_id, description, source) values (${title}, ${owner}, ${deadline}, ${cid}, ${desc}, 'manual')`;
+    }
+  }
   await sql`insert into change_log (entity, action, detail) values ('dataset', 'reset', ${sql.json({ wipeTasks })})`;
 }
 

@@ -53,7 +53,10 @@ export const SCENARIOS: Record<Scenario, {
   base: { e_partner: 0.8, e_paid: 0.7, showlift_pp: 6, waitlist: 60, sponsors: 3, regs_per_sponsor: 40, reserve_cpa: null, label: "Base" },
   stretch: { e_partner: 1.0, e_paid: 0.7, showlift_pp: 10, waitlist: 70, sponsors: 8, regs_per_sponsor: 60, reserve_cpa: 90, label: "Stretch" },
 };
-export const CONFIRMED_SHOWUP_2025 = 77; // % (sourced)
+export const CONFIRMED_SHOWUP_2025 = 77;
+// Flag thresholds on marginal ₹ per extra attendee: scale below 2025's blended ₹134/visitor (rounded to ₹130), stop above 2.5× the ₹100 base target
+export const SCALE_MAX_MARGINAL = 130;
+export const STOP_MIN_MARGINAL = 250; // % (sourced)
 export const PLANNED_LEVER_BUDGET = { showup: 20000, sponsor: 5000 };
 
 export type ChannelResult = {
@@ -110,15 +113,15 @@ export function projectOutcome(opts: {
     if (marginal === null) {
       flag = s26 === 0 ? "stop" : "change";
       reason = s26 === 0 ? "No budget allocated." : "No 2025 baseline to model this channel.";
-    } else if (marginal <= 100 && b.showup >= 0.75) {
+    } else if (marginal <= SCALE_MAX_MARGINAL && b.showup >= 0.75) {
       flag = "scale";
-      reason = `Next ₹1k buys ~${(1000 / marginal).toFixed(1)} attendees (marginal ₹${Math.round(marginal)}/att ≤ ₹100) and 2025 show-up ${(b.showup * 100).toFixed(0)}%.`;
-    } else if (marginal > 250) {
+      reason = `Next ₹1k buys ~${(1000 / marginal).toFixed(1)} attendees (marginal ₹${Math.round(marginal)}/att ≤ ₹${SCALE_MAX_MARGINAL}, below 2025's blended ₹134/visitor) and 2025 show-up ${(b.showup * 100).toFixed(0)}%.`;
+    } else if (marginal > STOP_MIN_MARGINAL) {
       flag = "stop";
-      reason = `Marginal ₹${Math.round(marginal)}/attendee is > ₹250 (2.5× the ₹100 base target). Cut to a tracked test / retargeting only.`;
+      reason = `Marginal ₹${Math.round(marginal)}/attendee is > ₹${STOP_MIN_MARGINAL} (2.5× the ₹100 base target). Cut to a tracked test / retargeting only.`;
     } else {
       flag = "change";
-      reason = `Marginal ₹${Math.round(marginal)}/attendee is between ₹100 and ₹250${b.showup < 0.75 ? ` and show-up is ${(b.showup * 100).toFixed(0)}%` : ""}: change the offer or incentive before adding money.`;
+      reason = `Marginal ₹${Math.round(marginal)}/attendee is between ₹${SCALE_MAX_MARGINAL} and ₹${STOP_MIN_MARGINAL}${b.showup < 0.75 ? ` and show-up is ${(b.showup * 100).toFixed(0)}%` : ""}: change the offer or incentive before adding money.`;
     }
     return {
       channel: ch, spend25: b.spend, attendees25: b.attendees, spend26: s26, attendees26: a26, elasticity: e,

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, CartesianGrid, Cell, LineChart, Line } from "recharts";
 import { useApi, useApp } from "@/components/state";
 import { Card, Loading, ErrorBox, fmtInt, fmtInr, fmtPct, Pill, Sparkline } from "@/components/ui";
@@ -47,12 +47,13 @@ export default function Campaigns() {
                 <th>Campaign</th><th className="text-right">Spend</th><th className="text-right">Identified</th><th className="text-right">Regs</th>
                 <th className="text-right">Confirmed</th><th className="text-right">Attended</th><th className="text-right">ID→Reg</th><th className="text-right">Reg→Conf</th>
                 <th className="text-right">Show-up</th><th className="text-right">₹/reg</th><th className="text-right">₹/attendee</th><th className="text-right">Spend / att. share</th>
-                <th>Weekly regs</th><th>Bottleneck</th><th>Flag</th><th></th>
+                <th>Weekly regs</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.campaign_id} className={sel === r.campaign_id ? "bg-accent-light" : ""}>
+                <Fragment key={r.campaign_id}>
+                <tr className={`[&>td]:border-b-0 ${sel === r.campaign_id ? "bg-accent-light" : ""}`}>
                   <td className="whitespace-nowrap"><button className="text-left" onClick={() => setSel(r.campaign_id === sel ? null : r.campaign_id)}><div className="font-medium hover:text-accent">{r.campaign_name}</div><div className="text-[11px] text-mid">{r.campaign_id} · {r.owner_name}</div></button></td>
                   <td className="text-right num">{fmtInr(r.spend)}</td>
                   <td className="text-right num">{fmtInt(r.identified)}</td>
@@ -66,19 +67,22 @@ export default function Campaigns() {
                   <td className="text-right num font-semibold">{fmtInr(r.cost_per_attendee)}</td>
                   <td className="text-right num whitespace-nowrap">{fmtPct(r.spend_share)} / {fmtPct(r.attendee_share)}</td>
                   <td><Sparkline data={r.weekly_regs} /></td>
-                  <td className="text-[11.5px] max-w-[180px]">{r.bottleneck}</td>
-                  <td>
-                    <Pill kind={r.performance}>{r.performance === "over" ? "Over" : r.performance === "under" ? "Under" : r.performance}</Pill>
-                    {r.flags.map((f) => <div key={f} className="text-[11px] text-mid mt-1 max-w-[220px]">{f}</div>)}
-                  </td>
-                  <td className="whitespace-nowrap">
-                    <button className="btn !text-[11px]" onClick={() => setTask({
-                      title: r.performance === "under" ? `Fix or cut ${r.campaign_name}` : r.performance === "over" ? `Scale ${r.campaign_name}` : `Improve ${r.bottleneck?.split(" (")[0] ?? "conversion"} in ${r.campaign_name}`,
-                      description: [`Evidence (as of ${data.as_of}): ${fmtInr(r.spend)} spend, ${fmtInt(r.registrations)} regs, ${fmtInr(r.cost_per_reg)}/reg${data.event_completed ? `, ${fmtInr(r.cost_per_attendee)}/attendee, show-up ${fmtPct(r.showup)}` : ""}.`, `Bottleneck: ${r.bottleneck}.`, ...r.flags].join("\n"),
-                      owner: r.owner_name, campaign_id: r.campaign_id,
-                    })}>+ Task</button>
+                </tr>
+                <tr key={r.campaign_id + "-d"} className={sel === r.campaign_id ? "bg-accent-light" : ""}>
+                  <td colSpan={13} className="!pt-0 !pb-2.5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
+                      <Pill kind={r.performance}>{r.performance === "over" ? "Over-performer" : r.performance === "under" ? "Under-performer" : r.performance}</Pill>
+                      <span><span className="eyebrow mr-1">Bottleneck</span>{r.bottleneck}</span>
+                      {r.flags.map((f) => <span key={f} className="text-mid">· {f}</span>)}
+                      <button className="btn !py-0 !text-[11px] ml-auto" onClick={() => setTask({
+                        title: r.performance === "under" ? `Fix or cut ${r.campaign_name}` : r.performance === "over" ? `Scale ${r.campaign_name}` : `Improve ${r.bottleneck?.split(" (")[0] ?? "conversion"} in ${r.campaign_name}`,
+                        description: [`Evidence (as of ${data.as_of}): ${fmtInr(r.spend)} spend, ${fmtInt(r.registrations)} regs, ${fmtInr(r.cost_per_reg)}/reg${data.event_completed ? `, ${fmtInr(r.cost_per_attendee)}/attendee, show-up ${fmtPct(r.showup)}` : ""}.`, `Bottleneck: ${r.bottleneck}.`, ...r.flags].join("\n"),
+                        owner: r.owner_name, campaign_id: r.campaign_id,
+                      })}>+ Task from this insight</button>
+                    </div>
                   </td>
                 </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

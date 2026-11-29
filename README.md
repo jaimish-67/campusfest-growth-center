@@ -89,7 +89,7 @@ Other findings from the data (●): 725 visitors came on both days. 575 confirme
 * Reserve: not counted in base; reinvested at ₹90/attendee in stretch.
 * **Base: 2,050 → reallocation 2,644 → +196 show-up → +60 waitlist → +92 sponsor = 2,993 (₹100/attendee).**
 * **Stretch: reallocation 2,979 → +371 → +70 → +370 → +111 reserve = 3,900 (₹77/attendee), peak day ≈ 2,652 < 3,000 cap.**
-* Marginal ₹ per extra attendee = spend / (e × attendees). Channel flag: **Scale** if marginal ≤ ₹100 and 2025 show-up ≥ 75%; **Stop** if marginal > ₹250; otherwise **Change**.
+* Marginal ₹ per extra attendee = spend / (e × attendees). Channel flag: **Scale** if marginal ≤ ₹130 (each extra rupee beats 2025's blended ₹134/visitor) and 2025 show-up ≥ 75%; **Stop** if marginal > ₹250 (2.5× the ₹100 base target); otherwise **Change**. At the default base allocation: College Partnerships ₹123, Referrals ₹103, Community ₹127 and Organic ₹91 → Scale; Ambassadors ₹142 → Change (switch to pay-per-check-in); Paid Social ₹278 and Creators ₹319 → Stop broad spend (retargeting / one test only).
 * Bet thresholds (Planner bet tracker and the copilot's `get_bet_status`): Club Alliances scale at ≥8 regs/club and ≤₹100/attendee, stop below 3 after 2 waves. Show-up Rescue scale at ≥+5pp with reg drop <10%, stop below +2pp or reg drop >20%. Referral scale at ≥0.4 regs/referrer, stop below 0.15. Ambassadors: recruit more if top quartile ≥2× median; drop the bottom quartile if below 25% of median for 2 weeks. Sponsor scale at ≥40 regs/sponsor and ≤₹120 effective, stop below 15 after 2 posts.
 
 ## 6. Prioritisation framework
