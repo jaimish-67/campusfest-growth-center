@@ -259,17 +259,45 @@ async function main() {
     process.env.GEMINI_MODEL = "gemini-9.9-flash";
     const r3 = (await runCopilot({ history: [], message: "hi", client: allBusy as never })) as { error?: string; reply: string; retryable?: boolean };
     delete process.env.GEMINI_MODEL;
-    assert.equal(r3.error, "busy");
-    assert.equal(r3.retryable, true);
+    assert.equal((r3 as { fallback?: boolean }).fallback, true);
+    assert.equal(r3.error, undefined);
     assert.ok(!r3.reply.includes("{"), r3.reply);
     for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
     // quota (429): no retry on the same model, straight to the next; quota message is accurate
     const qcalls: string[] = [];
     const quota = { models: { generateContent: async (req: { model: string }) => { qcalls.push(req.model); throw new Error('{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'); }, list: async () => (async function* () { yield { name: "models/gemini-3.5-flash-lite" }; yield { name: "models/gemini-2.5-flash" }; })() } };
-    const r4 = (await runCopilot({ history: [], message: "hi", client: quota as never })) as { error?: string; reply: string };
+    const r4 = (await runCopilot({ history: [], message: "hi", client: quota as never })) as { error?: string; reply: string; fallback?: boolean };
     assert.deepEqual(qcalls, ["gemini-3.5-flash-lite", "gemini-2.5-flash"]);
-    assert.equal(r4.error, "quota");
-    assert.match(r4.reply, /free-tier quota/);
+    assert.equal(r4.fallback, true);
+    assert.match(r4.reply, /Questions I can answer/);
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
+  });
+
+  await test("deterministic fallback answers from the data with no LLM; unknown questions get the supported list", async () => {
+    const { deterministicAnswer } = await import("../src/lib/copilot/router");
+    const k = await deterministicAnswer("KPIs", "2025-04-20");
+    assert.equal(k.intent, "kpis"); assert.match(k.reply, /2,050/); assert.match(k.reply, /₹2,74,000/);
+    const c = await deterministicAnswer("compare campaigns", "2025-04-20");
+    assert.equal(c.intent, "campaigns"); assert.match(c.reply, /Student Referrals.*₹69/);
+    const f = await deterministicAnswer("show me the funnel", "2025-04-20");
+    assert.equal(f.intent, "funnel"); assert.match(f.reply, /identified 3,500/); assert.match(f.reply, /registered 2,800/);
+    const v = await deterministicAnswer("how many visitors came on both days?", "2025-04-20");
+    assert.equal(v.intent, "visitors"); assert.match(v.reply, /725/);
+    const u = await deterministicAnswer("why did the Paid Social audience dislike the ads?", "2025-04-20");
+    assert.equal(u.intent, "unknown"); assert.match(u.reply, /Questions I can answer right now/);
+    const w = await deterministicAnswer("create a task for Meera", "2025-04-20");
+    assert.equal(w.intent, "write");
+  });
+
+  await test("all Gemini models over quota: one call per model (no retries), banner-ready fallback answer", async () => {
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
+    const calls: string[] = [];
+    const quotaAll = { models: { generateContent: async (req: { model: string }) => { calls.push(req.model); throw new Error('{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'); }, list: async () => (async function* () {})() } };
+    const r = (await runCopilot({ history: [], message: "What are the KPIs?", asOf: "2025-04-20", client: quotaAll as never })) as { fallback?: boolean; reply: string; error?: string };
+    assert.equal(new Set(calls).size, calls.length, "a model was retried on quota");
+    assert.equal(r.fallback, true);
+    assert.equal(r.error, undefined);
+    assert.match(r.reply, /2,050/);
     for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
   });
 

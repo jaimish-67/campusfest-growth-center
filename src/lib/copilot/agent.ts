@@ -2,7 +2,7 @@ import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
-import { runViaGateway, gatewayConfigured } from "./gateway";
+import { deterministicAnswer, FALLBACK_BANNER } from "./router";
 
 // Model chain. Flash-Lite first: separate (larger) free-tier quotas and lower latency. GEMINI_MODEL, if set, is tried first.
 export const DEFAULT_CHAIN = [
@@ -181,29 +181,28 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     contents.push({ role: "user", parts: responses });
   }
   } catch (e) {
-    // all direct Gemini models failed: try the Vercel AI Gateway fallback (fresh turn from the same history)
-    if (!opts.client && gatewayConfigured() && Date.now() - t0 < 40000) {
-      try {
-        const gw = await runViaGateway({ history: opts.history, message: opts.message, system: baseConfig.systemInstruction, asOf, deadlineMs: t0 + 55000 });
-        return { ...gw, timings, note: "Answered via Vercel AI Gateway fallback because Gemini was unavailable." };
-      } catch (ge) {
-        console.error("gateway fallback failed", (ge as Error).message);
-      }
-    }
     const kind: ErrKind = e instanceof BusyError ? e.kind : classify(e);
     const detail = e instanceof BusyError ? e.detail : errText(e);
-    const computed = trace.filter((t) => t.ok);
-    const partial = computed.length
-      ? "\n\nNumbers already computed from the database before the model stopped:\n" + computed.map((t) => `- ${t.tool}: ${t.preview.slice(0, 220)}`).join("\n")
-      : "";
+    // Deterministic fallback: quota, busy or any model failure. No LLM is called on this path.
+    try {
+      const det = await deterministicAnswer(opts.message, asOf);
+      const reply = det.reply;
+      return {
+        reply, fallback: true, banner: FALLBACK_BANNER, intent: det.intent, reason: kind,
+        model: null, timings, drafts: [], trace: [],
+        contents: [...opts.history, { role: "user", parts: [{ text: opts.message }] }, { role: "model", parts: [{ text: reply }] }],
+      };
+    } catch (de) {
+      console.error("deterministic fallback failed", (de as Error).message);
+    }
     const head =
-      kind === "quota" ? "The Gemini API key has hit its free-tier quota for every available Gemini model, so I can't answer right now. Try again later (quotas reset per minute and per day), or set a GEMINI_API_KEY with billing enabled. The dashboards, planner and execution board still work."
-      : kind === "busy" ? "The Gemini models are overloaded right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
+      kind === "quota" ? "The Gemini API key has hit its free-tier quota for every available Gemini model, so I can't answer right now. Try again later. The dashboards, planner and execution board still work."
+      : kind === "busy" ? "The Gemini models are overloaded right now (Google reported high demand). Please press Retry in a few seconds."
       : "The copilot hit an error talking to the model. Please press Retry.";
     return {
       error: kind === "quota" ? "quota" : kind === "busy" ? "busy" : "llm_error",
       retryable: true,
-      reply: head + (detail ? `\n\n*Model message: ${detail.replace(/[{}]/g, "")}*` : "") + partial,
+      reply: head + (detail ? `\n\n*Model message: ${detail.replace(/[{}]/g, "")}*` : ""),
       contents: opts.history, drafts: [], trace, timings,
     };
   }

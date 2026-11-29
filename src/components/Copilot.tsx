@@ -7,7 +7,8 @@ import { Pill } from "./ui";
 
 type Draft = { draft_id: string; kind: string; payload: Record<string, unknown>; campaign_id?: string; summary: string; rationale?: string; state?: "pending" | "saved" | "cancelled" | "error"; note?: string };
 type Trace = { tool: string; args: unknown; ok: boolean; ms: number; preview: string };
-type Msg = { role: "user" | "assistant"; text: string; drafts?: Draft[]; trace?: Trace[]; error?: boolean; retry?: string };
+type Msg = { role: "user" | "assistant"; text: string; drafts?: Draft[]; trace?: Trace[]; error?: boolean; retry?: string; fallback?: boolean };
+const FALLBACK_BANNER = "AI model unavailable right now. Answered directly from the data.";
 
 const SUGGEST = [
   "Why did we miss the visitor goal?",
@@ -56,7 +57,7 @@ export default function Copilot() {
       if (j.contents && !j.error) { setHistory(j.contents); setNotes([]); }
       const fallback = r.ok ? "No reply" : r.status === 504 ? "The request timed out. Please press Retry." : `The copilot is unavailable (HTTP ${r.status}). Please press Retry.`;
       const text = typeof j.reply === "string" && !/^HTTP \d+$/.test(j.reply) ? j.reply : fallback;
-      setMsgs((m) => [...m, { role: "assistant", text, drafts: (j.drafts ?? []).map((d: Draft) => ({ ...d, state: "pending" })), trace: j.trace, error: Boolean(j.error) || !r.ok, retry: (j.retryable || !r.ok) && j.error !== "missing_key" ? q : undefined }]);
+      setMsgs((m) => [...m, { role: "assistant", text, drafts: (j.drafts ?? []).map((d: Draft) => ({ ...d, state: "pending" })), trace: j.trace, error: Boolean(j.error) || !r.ok, fallback: Boolean(j.fallback), retry: (j.retryable || !r.ok) && j.error !== "missing_key" ? q : undefined }]);
     } catch {
       setMsgs((m) => [...m, { role: "assistant", text: "Network problem reaching the copilot. Please press Retry.", error: true, retry: q }]);
     } finally {
@@ -116,6 +117,7 @@ export default function Copilot() {
               <div className="bg-ink text-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap">{m.text}</div>
             ) : (
               <div className={`rounded-lg border px-3 py-2 ${m.error ? "border-[#F2C7C7] bg-[#FBEAEA]" : "border-line bg-paper"}`}>
+                {m.fallback && <div className="text-[11.5px] bg-[#FBF3DE] border border-[#F0DCA4] text-[#9A6D00] rounded px-2 py-1 mb-2">{FALLBACK_BANNER}</div>}
                 <Markdown text={m.text} />
                 {m.retry && i === msgs.length - 1 && (
                   <button className="btn btn-primary mt-2" disabled={busy} onClick={() => send(m.retry!, true)}>Retry</button>

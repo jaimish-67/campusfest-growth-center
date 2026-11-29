@@ -117,8 +117,7 @@ Cuts: Paid Social → about ₹30k of retargeting only; Creators → one ₹15k 
   * 429 quota: skip immediately and mark that model dead for 10 minutes.
   * 404 (retired model): skip.
   * The working model is cached for 10 minutes.
-  * **Fallback provider:** if every Gemini model fails, the same tools and prompt run through **Vercel AI Gateway** (`ai` SDK; OIDC auth on Vercel, or `AI_GATEWAY_API_KEY`; models from `AI_GATEWAY_MODELS`, default `google/gemini-2.5-flash,openai/gpt-4.1-mini`).
-  * If that also fails, the panel shows an accurate message (busy vs free-tier quota) with a Retry button, plus any numbers already computed by tools. No raw JSON is shown.
+  * **Deterministic fallback (no LLM):** when every Gemini model fails (quota, busy, or any error), `src/lib/copilot/router.ts` answers by keyword routing straight from the metric functions (KPIs, visitors, targets, funnel, campaigns, trend, tasks, bets). Each answer cites its source and the as-of date. The panel shows the banner "AI model unavailable right now. Answered directly from the data." Unrecognised questions get the list of supported questions instead of a guess. Write requests get a pointer to the Execute page.
   * `GET /api/copilot/diag` pings every available Flash model and reports status per model. It spends one request per model.
 * **Tools:** `get_kpis`, `get_funnel`, `compare_campaigns`, `get_timeseries`, `project_outcome`, `list_tasks`, `list_campaigns`, `get_bet_status`, `query_sql`, `calculate`, `propose_task`, `propose_campaign_update`.
 * **`query_sql` safety:**
