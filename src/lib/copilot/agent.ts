@@ -3,7 +3,37 @@ import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
 
-export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-flash-latest";
+// Model actually used after fallback (Google retires model ids; a 404 triggers auto-discovery of a current Flash model).
+const g = globalThis as unknown as { __geminiModel?: string };
+export const resolvedModel = () => g.__geminiModel ?? null;
+
+function isModelUnavailable(e: unknown) {
+  const m = (e as Error)?.message ?? String(e);
+  return /"code":\s*404|NOT_FOUND|no longer available|is not found|not supported for generateContent/i.test(m);
+}
+
+type ModelLister = { models: { list?: (p?: unknown) => Promise<AsyncIterable<{ name?: string; supportedActions?: string[] }>> } };
+
+async function discoverFlashModel(ai: ModelLister, exclude: Set<string>): Promise<string | null> {
+  const candidates: string[] = [];
+  try {
+    if (ai.models.list) {
+      const pager = await ai.models.list({ config: { pageSize: 200 } });
+      for await (const m of pager) {
+        const name = (m.name ?? "").replace(/^models\//, "");
+        const actions = m.supportedActions ?? ["generateContent"];
+        if (!actions.includes("generateContent")) continue;
+        if (!/flash/i.test(name) || /lite|image|tts|live|audio|embed|thinking|exp|preview/i.test(name)) continue;
+        candidates.push(name);
+      }
+    }
+  } catch { /* listing not allowed: fall back to static list */ }
+  const ver = (n: string) => Number((/(\d+(?:\.\d+)?)/.exec(n) ?? ["0", "0"])[1]);
+  candidates.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
+  const ordered = [...candidates, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3-flash", "gemini-2.5-flash"];
+  return ordered.find((n) => !exclude.has(n)) ?? null;
+}
 const MAX_ROUNDS = 8;
 
 export type TraceItem = { tool: string; args: unknown; ok: boolean; ms: number; preview: string };
@@ -42,13 +72,31 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   contents.push({ role: "user", parts: [{ text: opts.message }] });
   const drafts: Draft[] = [];
   const trace: TraceItem[] = [];
-  const config = {
+  const baseConfig = {
     systemInstruction: systemPrompt(asOf, opts.page || "Overview"),
     tools: [{ functionDeclarations: TOOL_DECLARATIONS as never }],
-    temperature: 0.2,
   };
+  const cfgFor = (model: string) => (/gemini-(1|2)\./.test(model) ? { ...baseConfig, temperature: 0.2 } : baseConfig);
+  let model = g.__geminiModel ?? GEMINI_MODEL();
+  const tried = new Set<string>();
+  async function generate() {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
+        g.__geminiModel = model;
+        return r;
+      } catch (e) {
+        if (!isModelUnavailable(e)) throw e;
+        tried.add(model);
+        const next = await discoverFlashModel(ai as unknown as ModelLister, tried);
+        if (!next) throw e;
+        model = next;
+      }
+    }
+    throw new Error("No available Gemini Flash model found; set GEMINI_MODEL.");
+  }
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const res = await ai.models.generateContent({ model: GEMINI_MODEL(), contents, config });
+    const res = await generate();
     const cand = res.candidates?.[0];
     const content = cand?.content;
     if (!content || !content.parts?.length) {
@@ -59,7 +107,7 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     const calls = content.parts.filter((p) => p.functionCall);
     if (!calls.length) {
       const reply = content.parts.map((p) => (p.thought ? "" : p.text ?? "")).join("").trim();
-      return { reply: reply || "(no text)", contents, drafts, trace };
+      return { reply: reply || "(no text)", contents, drafts, trace, model };
     }
     const responses: Part[] = [];
     for (const p of calls) {

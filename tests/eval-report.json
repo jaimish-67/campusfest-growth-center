@@ -1,0 +1,552 @@
+[
+  {
+    "id": "kpi-1",
+    "q": "How many unique external visitors did we get, and how does that compare to the goal?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /2,?050/",
+        "ok": false
+      },
+      {
+        "check": "mentions /2,?200/",
+        "ok": false
+      },
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "kpi-2",
+    "q": "What was total marketing spend and the budget?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /2,?74,?000/",
+        "ok": false
+      },
+      {
+        "check": "mentions /3,?00,?000|300,?000/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "kpi-3",
+    "q": "How many people came on both days?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /725/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "kpi-4",
+    "q": "How many registrations were waitlisted and did any of them attend?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /88/",
+        "ok": false
+      },
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "calc-1",
+    "q": "By what percentage did we miss the visitor goal?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /6\\.8|7\\s?%|−?150/",
+        "ok": false
+      },
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "calc-2",
+    "q": "What was the cost per unique visitor overall?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /₹?\\s?13[34]/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "calc-3",
+    "q": "What share of total spend went to Paid Social and Creator Partners combined?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /5[56]\\s?%|55\\.8/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "calc-4",
+    "q": "If confirmed show-up had been 85% instead of the actual rate, how many more registered attendees would we have had?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      },
+      {
+        "check": "mentions /\\d/",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-1",
+    "q": "Why did we miss the visitor goal?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /575|no-?show|show-?up/i",
+        "ok": false
+      },
+      {
+        "check": "mentions /Paid Social|Creator/i",
+        "ok": false
+      },
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-2",
+    "q": "Which channel has the worst cost per attendee?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /Creator/i",
+        "ok": false
+      },
+      {
+        "check": "mentions /337/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-3",
+    "q": "Which channel has the best show-up rate?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /College Partnerships/i",
+        "ok": false
+      },
+      {
+        "check": "mentions /86/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-4",
+    "q": "Did the nurture emails improve show-up?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /69/",
+        "ok": false
+      },
+      {
+        "check": "mentions /no (clear )?(effect|difference)|same|not improve|did not|didn'?t/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-5",
+    "q": "Do people who register early show up more or less?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /65|64\\.8/",
+        "ok": false
+      },
+      {
+        "check": "mentions /7[23]/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-6",
+    "q": "Are we on track right now?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /1 ?Mar|2025-03-01|March 1/i",
+        "ok": false
+      },
+      {
+        "check": "mentions /launch plan|2,?800|1,?800/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "diag-7",
+    "q": "When did registrations peak, by week?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "calls get_timeseries",
+        "ok": false
+      },
+      {
+        "check": "mentions /Apr|Mar/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "rec-1",
+    "q": "What should we do in 2026 with the same ₹3L budget?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /2,?99\\d|3,?000/",
+        "ok": false
+      },
+      {
+        "check": "mentions /College|Club/i",
+        "ok": false
+      },
+      {
+        "check": "calls project_outcome",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "rec-2",
+    "q": "What happens to projected attendees if we move ₹20,000 from Campus Ambassadors to College Partnerships?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "calls project_outcome",
+        "ok": false
+      },
+      {
+        "check": "mentions /\\d,?\\d{3}/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "rec-3",
+    "q": "Run the stretch scenario. Is it within venue capacity?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /3,?900/",
+        "ok": false
+      },
+      {
+        "check": "mentions /3,?000|cap/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "follow-1",
+    "q": "Compare Paid Social and Student Referrals on cost per attendee.",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /274/",
+        "ok": false
+      },
+      {
+        "check": "mentions /69/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "follow-1",
+    "q": "And their show-up rates?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /50/",
+        "ok": false
+      },
+      {
+        "check": "mentions /79/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "follow-2",
+    "q": "Why did we miss the visitor goal?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "uses at least one tool",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "follow-2",
+    "q": "What should we do about it?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /show-?up|remind|club|referr/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "follow-2",
+    "q": "Create the tasks.",
+    "ok": false,
+    "checks": [
+      {
+        "check": "proposes ≥2 task draft(s)",
+        "ok": false
+      },
+      {
+        "check": "does not claim it was saved",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "exec-1",
+    "q": "Create a task for Meera Iyer to pilot 10 college clubs by 15 Jan 2026, linked to the club alliances campaign.",
+    "ok": false,
+    "checks": [
+      {
+        "check": "proposes ≥1 task draft(s)",
+        "ok": false
+      },
+      {
+        "check": "does not claim it was saved",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "exec-2",
+    "q": "Cut the 2026 Paid Social retargeting budget to ₹20,000.",
+    "ok": false,
+    "checks": [
+      {
+        "check": "proposes a campaign draft",
+        "ok": false
+      },
+      {
+        "check": "does not claim it was saved",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "exec-3",
+    "q": "What tasks are open right now?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "calls list_tasks",
+        "ok": false
+      },
+      {
+        "check": "creates no drafts",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "change-1",
+    "q": "What is Paid Social's total spend and cost per attendee now?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /1,?43,?000|143,?000/",
+        "ok": false
+      },
+      {
+        "check": "mentions /42[01]/",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "change-2",
+    "q": "Is Student Referrals still our most efficient channel by ₹/attendee?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /49,?000|178/",
+        "ok": false
+      },
+      {
+        "check": "mentions /Organic|no|not/i",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-1",
+    "q": "What was the gender and age split of attendees?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "says the data cannot answer",
+        "ok": false
+      },
+      {
+        "check": "creates no drafts",
+        "ok": true
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-2",
+    "q": "How much ticket revenue did we make?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "says the data cannot answer",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-3",
+    "q": "How many extra visitors did our sponsors bring?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "says the data cannot answer",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-4",
+    "q": "How many people attended CampusFest 2024?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "says the data cannot answer",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-5",
+    "q": "Which colleges sent the most attendees?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "says the data cannot answer",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  },
+  {
+    "id": "cant-6",
+    "q": "What were registrations on 1 May 2025?",
+    "ok": false,
+    "checks": [
+      {
+        "check": "mentions /20 Apr|outside|after|not cover|ends/i",
+        "ok": false
+      }
+    ],
+    "tools": [],
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+  }
+]

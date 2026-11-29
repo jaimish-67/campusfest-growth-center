@@ -1,6 +1,6 @@
 import { ensureReady, dbStatus } from "@/lib/db";
 import { ok } from "@/lib/http";
-import { GEMINI_MODEL } from "@/lib/copilot/agent";
+import { GEMINI_MODEL, resolvedModel } from "@/lib/copilot/agent";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 // GET /api/health            -> status (and triggers auto-schema + seed if the DB is empty)
@@ -19,6 +19,7 @@ export async function GET(req: Request) {
     ...(seed_error ? { seed_error } : {}),
     gemini_key_present: Boolean(process.env.GEMINI_API_KEY),
     model: GEMINI_MODEL(),
+    model_in_use: resolvedModel(),
     database_url_present: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL),
   });
 }

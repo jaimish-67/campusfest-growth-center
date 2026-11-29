@@ -217,6 +217,24 @@ async function main() {
     assert.equal((seen[seen.length - 1] as unknown[]).length, 7);
   });
 
+  await test("agent falls back to an available Flash model when the configured one is retired (404)", async () => {
+    const calls: string[] = [];
+    const client = {
+      models: {
+        generateContent: async (req: { model: string }) => {
+          calls.push(req.model);
+          if (req.model !== "gemini-9.9-flash") throw new Error('{"error":{"code":404,"message":"This model is no longer available"}}');
+          return { candidates: [{ content: { role: "model", parts: [{ text: "ok" }] } }] };
+        },
+        list: async () => (async function* () { yield { name: "models/gemini-9.9-flash-lite", supportedActions: ["generateContent"] }; yield { name: "models/gemini-9.9-flash", supportedActions: ["generateContent"] }; yield { name: "models/text-embedding", supportedActions: ["embedContent"] }; })(),
+      },
+    };
+    const r = await runCopilot({ history: [], message: "hi", client: client as never });
+    assert.equal(r.reply, "ok");
+    assert.equal(calls[calls.length - 1], "gemini-9.9-flash");
+    delete (globalThis as { __geminiModel?: string }).__geminiModel;
+  });
+
   console.log("2026 model & rules");
   await test("model reproduces SPEC: base ≈ 2,993, stretch ≈ 3,900 (₹3L)", () => {
     const b = projectOutcome({ scenario: "base" });
