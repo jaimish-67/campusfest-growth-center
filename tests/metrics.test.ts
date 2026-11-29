@@ -233,6 +233,9 @@ async function main() {
     const r = (await runTool("project_outcome", { scenario: "base" }, { asOf: "2025-04-20", drafts: [] })) as { total: number; baseline_source: string };
     assert.equal(r.total, 2993);
     assert.match(r.baseline_source, /live/);
+    const moved = (await runTool("project_outcome", { scenario: "base", allocation: [{ bucket: "Paid Social", amount_inr: 93000 }, { bucket: "College Partnerships", amount_inr: 22000 }] }, { asOf: "2025-04-20", drafts: [] })) as { total: number; total_allocated: number };
+    assert.equal(moved.total_allocated, 300000);
+    assert.ok(moved.total < 2993);
   });
   await test("bet rules follow SPEC thresholds", () => {
     assert.equal(evaluateBet("clubs", { signed_clubs: 10, club_regs: 90, spend: 5000, attendees: 70 }).verdict, "scale");

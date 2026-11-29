@@ -66,9 +66,13 @@ export const TOOL_DECLARATIONS = [
       properties: {
         scenario: { type: "string", enum: ["base", "stretch"] },
         allocation: {
-          type: "object",
-          description: `₹ per bucket. Keys: ${Object.keys(DEFAULT_ALLOCATION).join(", ")}. Defaults: ${JSON.stringify(DEFAULT_ALLOCATION)}`,
-          properties: Object.fromEntries(Object.keys(DEFAULT_ALLOCATION).map((k) => [k, { type: "number" }])),
+          type: "array",
+          description: `₹ per bucket; buckets not listed keep their default. Defaults: ${JSON.stringify(DEFAULT_ALLOCATION)}`,
+          items: {
+            type: "object",
+            properties: { bucket: { type: "string", enum: Object.keys(DEFAULT_ALLOCATION) }, amount_inr: { type: "number" } },
+            required: ["bucket", "amount_inr"],
+          },
         },
       },
     },
@@ -89,12 +93,10 @@ export const TOOL_DECLARATIONS = [
   {
     name: "list_campaigns",
     description: "List all campaigns (2025 actual C01–C07 and 2026 plan P01+) with id, owner, budget, status, dates, spend to date and open tasks. Use this to find campaign ids.",
-    parametersJsonSchema: { type: "object", properties: {} },
   },
   {
     name: "get_bet_status",
     description: "Scale / Change / Stop verdicts for the five 2026 bets based on the leading-indicator values the team has entered (thresholds from the plan).",
-    parametersJsonSchema: { type: "object", properties: {} },
   },
   {
     name: "query_sql",
@@ -163,6 +165,19 @@ Timestamps are timestamptz; convert with "at time zone 'Asia/Kolkata'". Visitors
   },
 ];
 
+function toAllocation(a: unknown): Record<string, number> {
+  if (Array.isArray(a)) {
+    const out: Record<string, number> = {};
+    for (const it of a as { bucket?: string; amount_inr?: number; amount?: number }[]) {
+      const k = Object.keys(DEFAULT_ALLOCATION).find((x) => x.toLowerCase() === String(it?.bucket ?? "").toLowerCase());
+      const v = Number(it?.amount_inr ?? it?.amount);
+      if (k && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
+  }
+  return a && typeof a === "object" ? (a as Record<string, number>) : {};
+}
+
 const pick = <T extends Record<string, unknown>>(o: T, keys: string[]) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
 const rnd = (x: unknown, d = 3) => (typeof x === "number" ? Math.round(x * 10 ** d) / 10 ** d : x);
 
@@ -194,7 +209,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       const b = await getModelBaseline();
       const p = projectOutcome({
         scenario: (args.scenario as Scenario) || "base",
-        allocation: (args.allocation as Record<string, number>) || {},
+        allocation: toAllocation(args.allocation),
         baseline: b.baseline, walkins: b.walkins, baselineVisitors: b.visitors,
       });
       return {
