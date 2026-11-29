@@ -3,48 +3,60 @@ import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
 
-export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
-// Model actually used after fallback (Google retires model ids; a 404 triggers auto-discovery of a current Flash model).
-const g = globalThis as unknown as { __geminiModel?: string; __geminiModelAt?: number };
+// Model chain. Flash-Lite first: separate (larger) free-tier quotas and lower latency. GEMINI_MODEL, if set, is tried first.
+export const DEFAULT_CHAIN = [
+  "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash",
+  "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash",
+];
+export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || DEFAULT_CHAIN[0];
+const g = globalThis as unknown as { __geminiModel?: string; __geminiModelAt?: number; __dead?: Record<string, number>; __available?: string[] | null };
 const MODEL_CACHE_MS = 10 * 60 * 1000;
 export const resolvedModel = () => (g.__geminiModel && Date.now() - (g.__geminiModelAt ?? 0) < MODEL_CACHE_MS ? g.__geminiModel : null);
 
-function isModelUnavailable(e: unknown) {
+export type ErrKind = "quota" | "busy" | "gone" | "other";
+export function classify(e: unknown): ErrKind {
   const m = (e as Error)?.message ?? String(e);
-  return /"code":\s*404|NOT_FOUND|no longer available|is not found|not supported for generateContent/i.test(m);
+  if (/"code":\s*429|RESOURCE_EXHAUSTED|quota/i.test(m)) return "quota";
+  if (/"code":\s*404|NOT_FOUND|no longer available|is not found|not supported for generateContent/i.test(m)) return "gone";
+  if (/"code":\s*(500|502|503|504)|UNAVAILABLE|DEADLINE_EXCEEDED|Deadline expired|high demand|overloaded|INTERNAL|timed? ?out|aborted|fetch failed|ECONNRESET/i.test(m)) return "busy";
+  return "other";
 }
-
-export class BusyError extends Error {}
-
-function isBusy(e: unknown) {
+/** Extract the human message from a Google error (no raw JSON in the UI). */
+export function errText(e: unknown): string {
   const m = (e as Error)?.message ?? String(e);
-  return /"code":\s*(503|429|500)|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|INTERNAL|timed? ?out|aborted/i.test(m);
+  const j = /"message":\s*"((?:[^"\\]|\\.)*)"/.exec(m);
+  return (j ? j[1].replace(/\\n/g, " ").replace(/\\"/g, '"') : m).slice(0, 400);
 }
+function markDead(model: string) { g.__dead = { ...(g.__dead ?? {}), [model]: Date.now() }; }
+function isDead(model: string) { const t = g.__dead?.[model]; return t !== undefined && Date.now() - t < MODEL_CACHE_MS; }
+
+export class BusyError extends Error { constructor(msg: string, public kind: ErrKind = "busy", public detail = "") { super(msg); } }
 
 type ModelLister = { models: { list?: (p?: unknown) => Promise<AsyncIterable<{ name?: string; supportedActions?: string[] }>> } };
 
-const gl = globalThis as unknown as { __flashList?: string[] };
-async function discoverFlashModel(ai: ModelLister, exclude: Set<string>): Promise<string | null> {
-  const candidates: string[] = [...(gl.__flashList ?? [])];
+async function availableFlash(ai: ModelLister): Promise<string[] | null> {
+  if (g.__available !== undefined) return g.__available;
   try {
-    if (!candidates.length && ai.models.list) {
-      const pager = await ai.models.list({ config: { pageSize: 200 } });
-      for await (const m of pager) {
-        const name = (m.name ?? "").replace(/^models\//, "");
-        const actions = m.supportedActions ?? ["generateContent"];
-        if (!actions.includes("generateContent")) continue;
-        if (!/flash/i.test(name) || /image|tts|live|audio|embed|thinking|exp|preview|omni/i.test(name)) continue;
-        candidates.push(name);
-      }
+    if (!ai.models.list) return (g.__available = null);
+    const out: string[] = [];
+    const pager = await ai.models.list({ config: { pageSize: 200 } });
+    for await (const m of pager) {
+      const name = (m.name ?? "").replace(/^models\//, "");
+      if (!(m.supportedActions ?? ["generateContent"]).includes("generateContent")) continue;
+      if (/flash/i.test(name) && !/image|tts|live|audio|embed|thinking|exp|preview|omni/i.test(name)) out.push(name);
     }
-  } catch { /* listing not allowed: fall back to static list */ }
-  const ver = (n: string) => Number((/(\d+(?:\.\d+)?)/.exec(n) ?? ["0", "0"])[1]);
-  const lite = (n: string) => (/lite/i.test(n) ? 1 : 0);
-  // chain: newest full Flash models first, then Flash-Lite, newest first
-  candidates.sort((a, b) => lite(a) - lite(b) || ver(b) - ver(a) || a.length - b.length);
-  if (candidates.length) gl.__flashList = candidates;
-  const ordered = [...candidates, "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"];
-  return ordered.find((n) => !exclude.has(n)) ?? null;
+    g.__available = out.length ? out : null;
+  } catch { g.__available = null; }
+  return g.__available;
+}
+
+/** Ordered candidate chain: env model, cached good model, then DEFAULT_CHAIN, then any other listed Flash model. Dead (quota) models skipped. */
+export async function modelChain(ai: ModelLister): Promise<string[]> {
+  const avail = await availableFlash(ai);
+  const base = [process.env.GEMINI_MODEL, resolvedModel(), ...DEFAULT_CHAIN, ...(avail ?? [])].filter((x): x is string => !!x);
+  const uniq = [...new Set(base)].filter((m) => !avail || avail.includes(m) || m === process.env.GEMINI_MODEL);
+  const alive = uniq.filter((m) => !isDead(m));
+  return alive.length ? alive : uniq; // if everything is marked dead, try anyway
 }
 const MAX_ROUNDS = 8;
 
@@ -98,12 +110,16 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   };
   const t0 = Date.now();
   const timings: { model: string; ms: number }[] = [];
-  let model = resolvedModel() ?? GEMINI_MODEL();
-  const tried = new Set<string>();
+  const chain = await modelChain(ai as unknown as ModelLister);
+  let idx = 0;
+  let model = chain[0];
+  let lastKind: ErrKind = "busy";
+  let lastDetail = "";
   async function generate() {
     let busyRetries = 0;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      if (Date.now() - t0 > 48000) throw new BusyError("time budget exhausted");
+    while (idx < chain.length) {
+      model = chain[idx];
+      if (Date.now() - t0 > 48000) throw new BusyError("time budget exhausted", lastKind, lastDetail);
       const ts = Date.now();
       try {
         const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
@@ -115,19 +131,16 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
         timings.push({ model: `${model} (error)`, ms: Date.now() - ts });
         const msg = (e as Error)?.message ?? "";
         if (thinkingOk && /thinking/i.test(msg) && /400|INVALID_ARGUMENT/i.test(msg)) { thinkingOk = false; continue; }
-        const busy = isBusy(e);
-        if (busy && busyRetries < 2) { busyRetries++; await new Promise((r) => setTimeout(r, 1000 * busyRetries)); continue; }
-        if (!busy && !isModelUnavailable(e)) throw e;
-        // retired, or still overloaded after 2 retries: next model in the chain
-        tried.add(model);
+        const kind = classify(e);
+        lastKind = kind; lastDetail = errText(e);
+        console.error(`gemini ${model} ${kind}: ${lastDetail}`);
+        if (kind === "busy" && busyRetries < 2) { busyRetries++; await new Promise((r) => setTimeout(r, 1000 * busyRetries)); continue; }
+        if (kind === "quota" || kind === "gone") markDead(model);
         if (g.__geminiModel === model) g.__geminiModel = undefined;
-        const next = await discoverFlashModel(ai as unknown as ModelLister, tried);
-        if (!next) throw new BusyError(msg);
-        model = next;
-        busyRetries = 0;
+        idx++; busyRetries = 0; // quota: no retry on the same model; go straight to the next one
       }
     }
-    throw new BusyError("no model responded");
+    throw new BusyError("no model responded", lastKind, lastDetail);
   }
   try {
   for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -167,17 +180,20 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     contents.push({ role: "user", parts: responses });
   }
   } catch (e) {
-    const busy = e instanceof BusyError || isBusy(e) || isModelUnavailable(e);
+    const kind: ErrKind = e instanceof BusyError ? e.kind : classify(e);
+    const detail = e instanceof BusyError ? e.detail : errText(e);
     const computed = trace.filter((t) => t.ok);
     const partial = computed.length
       ? "\n\nNumbers already computed from the database before the model stopped:\n" + computed.map((t) => `- ${t.tool}: ${t.preview.slice(0, 220)}`).join("\n")
       : "";
+    const head =
+      kind === "quota" ? "The Gemini API key has hit its free-tier quota for every available Gemini model, so I can't answer right now. Try again later (quotas reset per minute and per day), or set a GEMINI_API_KEY with billing enabled. The dashboards, planner and execution board still work."
+      : kind === "busy" ? "The Gemini models are overloaded right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
+      : "The copilot hit an error talking to the model. Please press Retry.";
     return {
-      error: busy ? "busy" : "llm_error",
+      error: kind === "quota" ? "quota" : kind === "busy" ? "busy" : "llm_error",
       retryable: true,
-      reply: (busy
-        ? "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
-        : "The copilot hit an error talking to the model. Please press Retry.") + partial,
+      reply: head + (detail ? `\n\n*Model message: ${detail.replace(/[{}]/g, "")}*` : "") + partial,
       contents: opts.history, drafts: [], trace, timings,
     };
   }
@@ -185,23 +201,27 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
 }
 
 
-/** Diagnostics for /api/copilot/diag: which Flash models the key can see, and one timed ping. No secrets returned. */
+/** Diagnostics for /api/copilot/diag: pings every available Flash model once (tiny prompt) and reports status. No secrets returned. */
 export async function copilotDiag() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { gemini_key_present: false };
   const ai = new GoogleGenAI({ apiKey });
-  const flash: string[] = [];
-  let list_error: string | null = null;
-  try {
-    const pager = await ai.models.list({ config: { pageSize: 200 } });
-    for await (const m of pager) if (/flash/i.test(m.name ?? "")) flash.push((m.name ?? "").replace(/^models\//, ""));
-  } catch (e) { list_error = (e as Error).message.slice(0, 300); }
-  const model = g.__geminiModel ?? GEMINI_MODEL();
-  const t = Date.now();
-  let ping: string;
-  try {
-    const r = await ai.models.generateContent({ model, contents: [{ role: "user", parts: [{ text: "Reply with the word ok." }] }] });
-    ping = (r.text ?? "").slice(0, 50);
-  } catch (e) { ping = `error: ${(e as Error).message.slice(0, 300)}`; }
-  return { gemini_key_present: true, configured_model: GEMINI_MODEL(), model_in_use: g.__geminiModel ?? null, ping_model: model, ping, ping_ms: Date.now() - t, flash_models: flash, list_error };
+  g.__available = undefined;
+  const avail = (await availableFlash(ai as unknown as ModelLister)) ?? [];
+  const models = [...new Set([...DEFAULT_CHAIN.filter((m) => avail.includes(m)), ...avail])];
+  const results = await Promise.all(models.map(async (model) => {
+    const t = Date.now();
+    try {
+      const r = await ai.models.generateContent({ model, contents: [{ role: "user", parts: [{ text: "Say ok" }] }], config: { maxOutputTokens: 16, httpOptions: { timeout: 20000 } } });
+      return { model, status: "ok", ms: Date.now() - t, text: (r.text ?? "").slice(0, 20) };
+    } catch (e) {
+      const kind = classify(e);
+      if (kind === "quota" || kind === "gone") markDead(model);
+      return { model, status: kind, ms: Date.now() - t, error: (e as Error).message };
+    }
+  }));
+  return {
+    gemini_key_present: true, configured_model: process.env.GEMINI_MODEL ?? null, default_chain: DEFAULT_CHAIN,
+    model_in_use: resolvedModel(), dead_models: Object.keys(g.__dead ?? {}).filter(isDead), available_flash: avail, pings: results,
+  };
 }

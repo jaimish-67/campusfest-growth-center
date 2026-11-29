@@ -229,11 +229,11 @@ async function main() {
         list: async () => (async function* () { yield { name: "models/gemini-9.9-flash-lite", supportedActions: ["generateContent"] }; yield { name: "models/gemini-9.9-flash", supportedActions: ["generateContent"] }; yield { name: "models/text-embedding", supportedActions: ["embedContent"] }; })(),
       },
     };
-    delete (globalThis as { __flashList?: string[] }).__flashList;
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
     const r = await runCopilot({ history: [], message: "hi", client: client as never });
     assert.equal(r.reply, "ok");
     assert.equal(calls[calls.length - 1], "gemini-9.9-flash");
-    delete (globalThis as { __geminiModel?: string }).__geminiModel;
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
     // overloaded (503) model: retried once, then the next Flash model is used
     const calls2: string[] = [];
     const busyClient = {
@@ -252,8 +252,8 @@ async function main() {
     assert.equal(r2.reply, "ok2");
     assert.deepEqual(calls2.slice(0, 2), ["gemini-9.9-flash", "gemini-9.9-flash"]);
     assert.notEqual(calls2[calls2.length - 1], "gemini-9.9-flash");
-    delete (globalThis as { __geminiModel?: string }).__geminiModel;
-    delete (globalThis as { __flashList?: string[] }).__flashList;
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
     // everything busy: friendly, retryable message (never raw JSON)
     const allBusy = { models: { generateContent: async () => { throw new Error('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}'); }, list: async () => (async function* () { yield { name: "models/gemini-9.9-flash", supportedActions: ["generateContent"] }; })() } };
     process.env.GEMINI_MODEL = "gemini-9.9-flash";
@@ -262,7 +262,15 @@ async function main() {
     assert.equal(r3.error, "busy");
     assert.equal(r3.retryable, true);
     assert.ok(!r3.reply.includes("{"), r3.reply);
-    delete (globalThis as { __flashList?: string[] }).__flashList;
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
+    // quota (429): no retry on the same model, straight to the next; quota message is accurate
+    const qcalls: string[] = [];
+    const quota = { models: { generateContent: async (req: { model: string }) => { qcalls.push(req.model); throw new Error('{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'); }, list: async () => (async function* () { yield { name: "models/gemini-3.5-flash-lite" }; yield { name: "models/gemini-2.5-flash" }; })() } };
+    const r4 = (await runCopilot({ history: [], message: "hi", client: quota as never })) as { error?: string; reply: string };
+    assert.deepEqual(qcalls, ["gemini-3.5-flash-lite", "gemini-2.5-flash"]);
+    assert.equal(r4.error, "quota");
+    assert.match(r4.reply, /free-tier quota/);
+    for (const k of ["__flashList", "__available", "__dead", "__geminiModel"]) delete (globalThis as Record<string, unknown>)[k];
   });
 
   console.log("2026 model & rules");

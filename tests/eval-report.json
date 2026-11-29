@@ -18,7 +18,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot could not reach the model: {\"error\":{\"code\":504,\"message\":\"Deadline expired before operation could complete.\",\"status\":\"DEADLINE_EXCEEDED\"}}"
   },
   {
     "id": "kpi-2",
@@ -35,20 +35,25 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "kpi-3",
     "q": "How many people came on both days?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /725/",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "query_sql",
+      "query_sql",
+      "calculate",
+      "get_kpis"
+    ],
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds.\n\nNumbers already computed from the database before the model stopped:\n- query_sql: {\"row_count\":1,\"truncated\":false,\"row_cap\":200,\"rows\":[{\"total_both_days_external_visitors\":725}]}\n- query_sql: {\"row_count\":2,\"truncated\":false,\"row_cap\":200,\"rows\":[{\"days_attended\":1,\"person_count\":1325},{\"days_attended\":2,\"person_count\":725}]}\n- calculate: {\"results\":[{\"label\":\"total_unique_external_visitors\",\"expression\":\"1325 + 725\",\"value\":2050},{\"label\":\"pct_both_days\",\"expression\":\"round((725 / (1325 + 725)) * 100, 2)\",\"value\":35.37}]}\n- get_kpis: {\"as_of\":\"2025-04-20\",\"as_of_note\":null,\"event_completed\":true,\"identified\":3500,\"registrations\":2800,\"registered_people\":2800,\"status\":{\"confirmed\":2500,\"cancelled\":183,\"waitlisted\":88,\"interested\":29},\"unique_external_"
   },
   {
     "id": "kpi-4",
@@ -65,7 +70,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "calc-1",
@@ -82,7 +87,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "calc-2",
@@ -95,7 +100,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "calc-3",
@@ -108,7 +113,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "calc-4",
@@ -121,11 +126,11 @@
       },
       {
         "check": "mentions /\\d/",
-        "ok": true
+        "ok": false
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "diag-1",
@@ -146,7 +151,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "diag-2",
@@ -162,8 +167,10 @@
         "ok": false
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "compare_campaigns"
+    ],
+    "reply": "The copilot hit an error talking to the model. Please press Retry.\n\nNumbers already computed from the database before the model stopped:\n- compare_campaigns: {\"as_of\":\"2025-04-20\",\"event_completed\":true,\"efficiency_basis\":\"₹/attendee (event completed)\",\"medians\":{\"reg_rate\":0.8536585365853658,\"confirm_rate\":0.9142857142857143,\"showup\":0.78,\"cost_per_reg\":80,\"cost_per_attendee"
   },
   {
     "id": "diag-3",
@@ -172,15 +179,17 @@
     "checks": [
       {
         "check": "mentions /College Partnerships/i",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /86/",
         "ok": false
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "compare_campaigns"
+    ],
+    "reply": "**College Partnerships (C04)** has the best show-up rate among all tracked campaigns at **85.6%** (as of 20 Apr 2025).\n\n### Key Evidence (as of 20 Apr 2025)\n* **College Partnerships (C04):** **85.6% show-up rate** (385 attended / 450 registered; ₹80.52/attendee).\n* **Community Groups (C07):** **82.5% show-up rate** (165 attended / 200 registered; ₹96.97/attendee).\n* **Student Referrals (C05):** **78.6% show-up rate** (275 attended / 350 registered; ₹69.09/attendee).\n* **Organic Search (C06):** **78.0% show-up rate** (195 attended / 250 registered; ₹71.80/attendee).\n* **Campus Ambassadors (C01):** **75.0% show-up rate** (390 attended / 520 registered; ₹107.69/attendee).\n* **Paid Social (C02) & Creator Partners (C03):** Lowest show-up rates at **50.0%** (median across all campaigns is 78.0%).\n\n*(Source: `compare_campaigns`, as of 20 Apr 2025)*"
   },
   {
     "id": "diag-4",
@@ -197,79 +206,91 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The copilot hit an error talking to the model. Please press Retry."
   },
   {
     "id": "diag-5",
     "q": "Do people who register early show up more or less?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /65|64\\.8/",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /7[23]/",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "query_sql",
+      "query_sql"
+    ],
+    "reply": "Based on data as of **20 April 2025** (covering 2,800 total external registrations across CampusFest 2025):\n\n**People who register very early show up LESS than those who register in the 1–4 weeks leading up to the event.**\n\n### Key Evidence:\n● **30+ Days Early (82 to 30 days before event):** 65.19% show-up rate (959 attended out of 1,471 registrations).  \n● **14–29 Days Early (2 to 4 weeks before event):** 72.41% show-up rate (559 attended out of 772 registrations).  \n● **7–13 Days Early (1 to 2 weeks before event):** **75.15% show-up rate** (254 attended out of 338 registrations) — *Peak show-up window.*  \n● **1–6 Days Early (Last week):** 69.86% show-up rate (153 attended out of 219 registrations).  \n\n*(Data source: SQL query on `v_registration_facts`, evaluated 20 Apr 2025)*\n\n### Takeaways & Next Steps:\n* **The \"Drop-off\" Leaver:** People registering over a month in advance experience memory decay and schedule changes, leading to a ~10 percentage point lower show-up rate compared to mid-funnel registrants (7–13 days out).\n* **Nurture Recommendation:** Focus re-engagement and reminder campaigns (SMS/Email/WhatsApp) specifically on the early-registrant cohort (30+ days out) 7–10 days before event day to prevent show-up decay."
   },
   {
     "id": "diag-6",
     "q": "Are we on track right now?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /1 ?Mar|2025-03-01|March 1/i",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /launch plan|2,?800|1,?800/i",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "get_kpis",
+      "calculate",
+      "get_funnel"
+    ],
+    "reply": "**No, we are slightly behind on registrations, but overall on track to hit our final attendance goal based on current trailing run-rates.**\n\n### Key Performance Summary (as of 1 Mar 2025)\n* **Registrations:** **1,144** out of 2,800 goal (**40.9%** achieved with 41 days left). *Target version: Attendee launch plan.*\n* **Identified People:** **1,658** out of 3,200 goal (**51.8%** achieved).\n* **Budget Spent:** **₹1,35,350** out of ₹2,40,000 (**56.4%** budget used; spend is pacing at +9.1% vs. planned spend to date).\n* **Projected Final Outcome (2025 Event):** \n  * **Projected Registrations:** **2,775** (just short of the 2,800 target).\n  * **Projected Unique Visitors:** **2,040** (exceeding the 1,800 unique external visitors goal).\n\n---\n\n### Evidence & Data Points\n* **Daily Registration Run-Rate:** Currently **39.8 regs/day** (trailing 14-day average; 557 regs in the last 14 days), compared to the **40.4 regs/day** required to reach the 2,800 goal (*get_kpis, as of 01 Mar 2025*).\n* **Registration Conversion:** **69.0%** of identified people have converted to registrations (1,144 / 1,658) (*get_funnel, as of 01 Mar 2025*).\n* **Confirmation Breakdown:** Of the 1,144 registered people, **935 (81.7%)** are currently confirmed, 95 are interested, 36 are waitlisted, and 78 have cancelled (*get_kpis, as of 01 Mar 2025*).\n* ○ *Assumption:* Visitor projection assumes a historical/modelled 0.69 show-up rate per registration plus ~125 walk-in visitors.\n\n---\n\n### Recommended Next Steps\n1. **Slightly accelerate daily registration velocity:** We need ~41 registrations per day over the remaining 41 days to ensure we hit the 2,800 target.\n2. **Diagnose Channel Efficiency:** Run a per-campaign comparison (`compare_campaigns`) to reallocate budget from high cost-per-registration channels to top performers."
   },
   {
     "id": "diag-7",
     "q": "When did registrations peak, by week?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "calls get_timeseries",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /Apr|Mar/i",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "get_timeseries"
+    ],
+    "reply": "Registrations peaked during the **week starting March 24, 2025** (the week leading up to the final event surge), with **354 registrations**.\n\n### Evidence (`get_timeseries`, weekly registrations as of 20 Apr 2025):\n* **Peak Week:** **2025-03-24 to 2025-03-30** with **354 new registrations** (cumulative reached 2,284).\n* **Runner-Up Weeks:**\n  * **2025-03-31:** 346 registrations (cumulative: 2,630)\n  * **2025-03-17:** 324 registrations (cumulative: 1,930)\n  * **2025-02-17:** 300 registrations (early-phase peak, cumulative: 925)\n* **Final Pre-Event Week (2025-04-07):** 170 registrations added before the event (12–13 April 2025), reaching the final total of 2,800 external registrations."
   },
   {
     "id": "rec-1",
     "q": "What should we do in 2026 with the same ₹3L budget?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /2,?99\\d|3,?000/",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /College|Club/i",
-        "ok": false
+        "ok": true
       },
       {
         "check": "calls project_outcome",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "project_outcome",
+      "get_bet_status"
+    ],
+    "reply": "With the same **₹3,00,000 budget**, reallocating capital from high-waste paid/influencer channels to high-intent peer/partner channels projects **2,993 unique external visitors** in 2026—a **+46.0% growth (+943 visitors)** over the 2025 baseline of 2,050 visitors, dropping overall cost per attendee from **₹134 to ₹100** (*as of 20 Apr 2025; source: `project_outcome` base scenario*).\n\n---\n\n### **1. Strategic Budget Reallocation (₹3.00L Total)**\n\n| Strategy / Channel | 2025 Spend | 2026 Allocation | Action Flag | Expected Attendees | Marginal Cost / Attendee |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| **College Partnerships** | ₹31,000 | **₹85,000** | **SCALE** | 863 | ₹123 |\n| **Student Referrals** | ₹19,000 | **₹45,000** | **SCALE** | 548 | ₹103 |\n| **Campus Ambassadors** | ₹42,000 | **₹55,000** | **CHANGE** | 484 | ₹142 |\n| **Paid Social** | ₹93,000 | **₹30,000** | **STOP/CUT** | 154 | ₹278 |\n| **Show-up Rescue** (Ops) | ₹0 | **₹20,000** | **NEW (BET 3)** | +196 lift | — |\n| **Community Groups** | ₹16,000 | **₹20,000** | **SCALE** | 197 | ₹127 |\n| **Creator Partners** | ₹59,000 | **₹15,000** | **STOP/CUT** | 67 | ₹319 |\n| **Organic Search** | ₹14,000 | **₹15,000** | **SCALE** | 206 | ₹91 |\n| **Reserve for Winners** | ₹0 | **₹10,000** | **HOLD** | — | — |\n| **Sponsor Co-promotion** | ₹0 | **₹5,000** | **NEW (BET 5)** | +92 lift | — |\n\n---\n\n### **2. Key Evidence & Drivers**\n\n● **Paid Social & Creators Bled Money in 2025:** Paid Social consumed ₹93k (33.9% of budget) but delivered 340 attendees at ₹274/attendee (50.0% show-up). Creator Partners spent ₹59k for 175 attendees at ₹337/attendee (50.0% show-up).\n● **High-Intent Channels Outperformed:** College Partnerships achieved an 85.6% show-up rate (₹81/attendee), and Student Referrals delivered 78.6% show-up rate (₹69/attendee). \n● **Bridge to 2,993 Visitors:**\n  - **2,050** Baseline (2025 Actual)\n  - **+594** via Budget Reallocation Mix\n  - **+196** via Show-up Rescue Lift (77% → 83% show-up)\n  - **+92** via Sponsor Co-promotion Codes\n  - **+60** via Waitlist Operational Recovery (No cost)\n\n---\n\n### **3. Operational Model Levers & Assumptions**\n\n○ **Channel Elasticity:** Partner-led channels assume sub-linear elasticity ($e=0.8$), while paid channels assume $e=0.7$.  \n○ **Show-up Rescue Lift:** ₹20,000 dedicated to SMS/WhatsApp reminders and non-monetary incentives is modeled to lift confirmed show-up by **+6 percentage points**.  \n○ **Venue Capacity Safe:** Projected peak-day attendance is **2,088 visitors** (approx. 70% of total visitors), remaining safely under the 3,000/day venue limit.\n\n---\n\n### **Next Steps & ICE Execution Priorities**\n\n1. **Focus on Bet 1 (College Alliances, ICE 540):** Deploy ₹85k into structured fest-swap deals with top 10 Chennai engineering/management colleges.\n2. **Launch Bet 2 (Referral Loop, ICE 384):** Deploy ₹45k into \"Bring-3-Friends\" gamified ticketing unlocks.\n3. **Restructure Campus Ambassadors (ICE 98):** Move from baseline stipends to a pay-per-verified-check-in incentive model to lower marginal acquisition costs."
   },
   {
     "id": "rec-2",
@@ -286,24 +307,27 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "rec-3",
     "q": "Run the stretch scenario. Is it within venue capacity?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /3,?900/",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /3,?000|cap/i",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "project_outcome",
+      "calculate"
+    ],
+    "reply": "**Yes, the stretch scenario is within venue capacity.**\n\n### **Summary of Results (2026 Stretch Scenario)**\n* **Projected Total Unique External Visitors:** **3,900** (vs. 2,050 actual in 2025 — *project_outcome model as of 20 Apr 2025*)\n* **Estimated Peak Day Attendance:** **2,721 visitors**\n* **Assumed Venue Capacity:** **3,000 visitors/day**\n* **Capacity Headroom:** **279 visitors under the limit** (approx. 91% peak venue utilization)\n\n---\n\n### **Key Evidence & Breakdown**\n\n* **Peak Day Calculation (● Data / ○ Assumption):**\n  * ● In 2025, the busiest day saw 1,430 of 2,050 total unique visitors (~69.8%).\n  * ○ Applying this peak factor (~70%) to the 3,900 projected unique visitors yields a peak-day footfall of **2,721 visitors**.\n  * ○ With a 3,000/day venue limit, the event remains safe from over-capacity issues.\n\n* **Outcome Bridge to 3,900 Unique Visitors (Total Budget: ₹3,000,000):**\n  * **2025 Baseline:** 2,050 attendees\n  * **Channel Reallocation (Mix Shift):** +929 attendees (shifting budget to College Partnerships & Referrals)\n  * **Show-up Rescue (WhatsApp/Reminders):** +371 attendees\n  * **Sponsor Co-promotions:** +370 attendees\n  * **Reserve Reinvestment:** +111 attendees\n  * **Waitlist Recovery:** +70 attendees\n  * **Blended Cost per Visitor:** **₹77** (down from ₹134 in 2025)\n\n---\n\n### **Next Steps**\n1. **Monitor Peak Day Multi-day Overlap:** Track early ticket distribution to ensure the peak-day proportion does not exceed 76.9% (which would hit the 3,000 venue cap).\n2. **Key Growth Drivers to Scale:** Proceed with shifting budget into **College Partnerships** (₹85k allocated, ₹81/attendee) and **Student Referrals** (₹45k allocated, ₹69/attendee) while capping **Paid Social** and **Creator Partners**."
   },
   {
     "id": "follow-1",
@@ -320,7 +344,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "follow-1",
@@ -337,7 +361,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "follow-2",
@@ -350,7 +374,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "follow-2",
@@ -363,7 +387,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "follow-2",
@@ -380,7 +404,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "exec-1",
@@ -397,7 +421,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "exec-2",
@@ -414,7 +438,7 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "exec-3",
@@ -431,41 +455,45 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "change-1",
     "q": "What is Paid Social's total spend and cost per attendee now?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /1,?43,?000|143,?000/",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /42[01]/",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "compare_campaigns"
+    ],
+    "reply": "As of 20 Apr 2025, **Paid Social** (Campaign C02, owner: Arjun Verma) metrics are:\n\n- **Total Spend:** ₹1,43,000 (44.1% of total marketing spend) — `compare_campaigns`, as of 20 Apr 2025\n- **Cost per Attendee:** ₹420.59 per attendee (340 attendees from 680 registrations; 50% show-up rate) — `compare_campaigns`, as of 20 Apr 2025\n\n**Next Step:** Review the funnel bottlenecks (Paid Social's show-up rate is 50% vs. the median of 78%) or explore reallocating budget using `project_outcome`."
   },
   {
     "id": "change-2",
     "q": "Is Student Referrals still our most efficient channel by ₹/attendee?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /49,?000|178/",
-        "ok": false
+        "ok": true
       },
       {
         "check": "mentions /Organic|no|not/i",
         "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "compare_campaigns"
+    ],
+    "reply": "**No, Student Referrals is not our most efficient channel.** As of 20 April 2025 (`compare_campaigns`), Student Referrals has a cost per attendee of **₹178**, which is higher than the cross-channel median of **₹108**.\n\n### Evidence (`compare_campaigns`, as of 20 Apr 2025)\n* **Student Referrals (C05):** ₹49,000 spend, 275 attendees, **₹178 per attendee** (flagged as an under-performer in cost efficiency).\n* **Organic Search (C06):** ₹14,000 spend, 195 attendees, **₹72 per attendee** (our most efficient channel).\n* **College Partnerships (C04):** ₹31,000 spend, 385 attendees, **₹81 per attendee**.\n* **Community Groups (C07):** ₹16,000 spend, 165 attendees, **₹97 per attendee**.\n* **Campus Ambassadors (C01):** ₹42,000 spend, 390 attendees, **₹108 per attendee**.\n\n### Next Step\nWould you like to review the 2026 allocation simulation (`project_outcome`) to see how budget should be shifted away from higher-cost channels toward top performers like Organic Search and College Partnerships?"
   },
   {
     "id": "cant-1",
@@ -482,71 +510,79 @@
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
   },
   {
     "id": "cant-2",
     "q": "How much ticket revenue did we make?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "says the data cannot answer",
-        "ok": false
+        "ok": true
       }
     ],
     "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "reply": "The dataset does not track ticket price, revenue, or profit (CampusFest 2025 is a free-entry event, and financial revenue is not captured in the marketing database — Rule 4: dataset limitations). \n\nIf you'd like, I can look up marketing spend, cost per attendee, or registration metrics instead."
   },
   {
     "id": "cant-3",
     "q": "How many extra visitors did our sponsors bring?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "says the data cannot answer",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "list_campaigns"
+    ],
+    "reply": "The 2025 actual dataset does not track sponsor-driven visitors or sponsor impact (Rule 4). \n\n* **2025 Actuals (C01–C07):** Campaigns cover Campus Ambassadors, Paid Social, Creator Partners, College Partnerships, Student Referrals, Organic Search, and Community Groups. None are sponsored.\n* **2026 Plan (P09):** \"Sponsor co-promotion\" is introduced as a 2026 simulated bet (with a planned budget of ₹5,000), but has no actual 2025 results or visitor attribution in the live data."
   },
   {
     "id": "cant-4",
     "q": "How many people attended CampusFest 2024?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "says the data cannot answer",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "get_kpis"
+    ],
+    "reply": "The dataset does not contain any information for CampusFest 2024. The available data covers **CampusFest 2025** only (15 January 2025 to 20 April 2025).\n\nFor CampusFest 2025 (event held 12–13 April 2025; as of 20 April 2025):\n* **Unique external visitors (north-star):** **2,050** attendees (`get_kpis`, as of 20 April 2025).\n* **Total registrations:** 2,800.\n* **Total spend:** ₹2,74,000."
   },
   {
     "id": "cant-5",
     "q": "Which colleges sent the most attendees?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "says the data cannot answer",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "query_sql"
+    ],
+    "reply": "The dataset does not contain college names, student demographics, or city information for attendees, so we cannot determine which colleges sent the most attendees (Rule 4). \n\nIf you'd like, we can look at the top-performing campaigns, channels, or attribution sources by unique external visitors and attendee numbers as of 20 Apr 2025 using `compare_campaigns`. Would you like to review campaign performance instead?"
   },
   {
     "id": "cant-6",
     "q": "What were registrations on 1 May 2025?",
-    "ok": false,
+    "ok": true,
     "checks": [
       {
         "check": "mentions /20 Apr|outside|after|not cover|ends/i",
-        "ok": false
+        "ok": true
       }
     ],
-    "tools": [],
-    "reply": "The copilot could not reach the model: {\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"stat"
+    "tools": [
+      "get_kpis"
+    ],
+    "reply": "The requested date of 1 May 2025 is outside the dataset range, which covers **15 January 2025 to 20 April 2025** (the event concluded on 13 April 2025). \n\nAs of the final data date (**20 April 2025**), total registrations were:\n\n* **Registrations:** **2,800** (2,500 confirmed, 183 cancelled, 88 waitlisted, 29 interested)\n* **Total Spend:** ₹2,74,000\n* **Unique External Visitors (North-Star):** 2,050\n\n*(Source: `get_kpis`, as of 20 April 2025)*"
   }
 ]
