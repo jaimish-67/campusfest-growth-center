@@ -229,10 +229,31 @@ async function main() {
         list: async () => (async function* () { yield { name: "models/gemini-9.9-flash-lite", supportedActions: ["generateContent"] }; yield { name: "models/gemini-9.9-flash", supportedActions: ["generateContent"] }; yield { name: "models/text-embedding", supportedActions: ["embedContent"] }; })(),
       },
     };
+    delete (globalThis as { __flashList?: string[] }).__flashList;
     const r = await runCopilot({ history: [], message: "hi", client: client as never });
     assert.equal(r.reply, "ok");
     assert.equal(calls[calls.length - 1], "gemini-9.9-flash");
     delete (globalThis as { __geminiModel?: string }).__geminiModel;
+    // overloaded (503) model: retried once, then the next Flash model is used
+    const calls2: string[] = [];
+    const busyClient = {
+      models: {
+        generateContent: async (req: { model: string }) => {
+          calls2.push(req.model);
+          if (req.model === "gemini-9.9-flash") throw new Error('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}');
+          return { candidates: [{ content: { role: "model", parts: [{ text: "ok2" }] } }] };
+        },
+        list: client.models.list,
+      },
+    };
+    process.env.GEMINI_MODEL = "gemini-9.9-flash";
+    const r2 = await runCopilot({ history: [], message: "hi", client: busyClient as never });
+    delete process.env.GEMINI_MODEL;
+    assert.equal(r2.reply, "ok2");
+    assert.deepEqual(calls2.slice(0, 2), ["gemini-9.9-flash", "gemini-9.9-flash"]);
+    assert.notEqual(calls2[calls2.length - 1], "gemini-9.9-flash");
+    delete (globalThis as { __geminiModel?: string }).__geminiModel;
+    delete (globalThis as { __flashList?: string[] }).__flashList;
   });
 
   console.log("2026 model & rules");

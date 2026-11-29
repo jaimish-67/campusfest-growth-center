@@ -3,7 +3,7 @@ import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
 
-export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-flash-latest";
+export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
 // Model actually used after fallback (Google retires model ids; a 404 triggers auto-discovery of a current Flash model).
 const g = globalThis as unknown as { __geminiModel?: string };
 export const resolvedModel = () => g.__geminiModel ?? null;
@@ -13,12 +13,18 @@ function isModelUnavailable(e: unknown) {
   return /"code":\s*404|NOT_FOUND|no longer available|is not found|not supported for generateContent/i.test(m);
 }
 
+function isBusy(e: unknown) {
+  const m = (e as Error)?.message ?? String(e);
+  return /"code":\s*(503|429|500)|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|INTERNAL|timed? ?out|aborted/i.test(m);
+}
+
 type ModelLister = { models: { list?: (p?: unknown) => Promise<AsyncIterable<{ name?: string; supportedActions?: string[] }>> } };
 
+const gl = globalThis as unknown as { __flashList?: string[] };
 async function discoverFlashModel(ai: ModelLister, exclude: Set<string>): Promise<string | null> {
-  const candidates: string[] = [];
+  const candidates: string[] = [...(gl.__flashList ?? [])];
   try {
-    if (ai.models.list) {
+    if (!candidates.length && ai.models.list) {
       const pager = await ai.models.list({ config: { pageSize: 200 } });
       for await (const m of pager) {
         const name = (m.name ?? "").replace(/^models\//, "");
@@ -31,7 +37,8 @@ async function discoverFlashModel(ai: ModelLister, exclude: Set<string>): Promis
   } catch { /* listing not allowed: fall back to static list */ }
   const ver = (n: string) => Number((/(\d+(?:\.\d+)?)/.exec(n) ?? ["0", "0"])[1]);
   candidates.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
-  const ordered = [...candidates, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3-flash", "gemini-2.5-flash"];
+  if (candidates.length) gl.__flashList = candidates;
+  const ordered = [...candidates, "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"];
   return ordered.find((n) => !exclude.has(n)) ?? null;
 }
 const MAX_ROUNDS = 8;
@@ -89,7 +96,9 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   let model = g.__geminiModel ?? GEMINI_MODEL();
   const tried = new Set<string>();
   async function generate() {
-    for (let attempt = 0; attempt < 5; attempt++) {
+    let retriedBusy = false;
+    for (let attempt = 0; attempt < 7; attempt++) {
+      if (Date.now() - t0 > 80000) throw new Error("Model did not respond in time (busy). Please try again.");
       const ts = Date.now();
       try {
         const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
@@ -100,14 +109,19 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
         timings.push({ model: `${model} (error)`, ms: Date.now() - ts });
         const msg = (e as Error)?.message ?? "";
         if (thinkingOk && /thinking/i.test(msg) && /400|INVALID_ARGUMENT/i.test(msg)) { thinkingOk = false; continue; }
-        if (!isModelUnavailable(e)) throw e;
+        const busy = isBusy(e);
+        if (busy && !retriedBusy) { retriedBusy = true; await new Promise((r) => setTimeout(r, 1200)); continue; }
+        if (!busy && !isModelUnavailable(e)) throw e;
+        // model retired or still overloaded: move to the next available Flash model
         tried.add(model);
+        if (g.__geminiModel === model) g.__geminiModel = undefined;
         const next = await discoverFlashModel(ai as unknown as ModelLister, tried);
         if (!next) throw e;
         model = next;
+        retriedBusy = false;
       }
     }
-    throw new Error("No available Gemini Flash model found; set GEMINI_MODEL.");
+    throw new Error("No available Gemini Flash model responded; try again or set GEMINI_MODEL.");
   }
   for (let round = 0; round < MAX_ROUNDS; round++) {
     if (Date.now() - t0 > 90000) {
