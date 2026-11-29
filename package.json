@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
+    "ai": "^7.0.184",
     "next": "16.4.6",
     "postgres": "^4.1.1",
     "react": "19.3.0",

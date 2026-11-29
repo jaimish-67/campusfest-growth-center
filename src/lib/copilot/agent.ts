@@ -2,6 +2,7 @@ import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
+import { runViaGateway, gatewayConfigured } from "./gateway";
 
 // Model chain. Flash-Lite first: separate (larger) free-tier quotas and lower latency. GEMINI_MODEL, if set, is tried first.
 export const DEFAULT_CHAIN = [
@@ -119,7 +120,7 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     let busyRetries = 0;
     while (idx < chain.length) {
       model = chain[idx];
-      if (Date.now() - t0 > 48000) throw new BusyError("time budget exhausted", lastKind, lastDetail);
+      if (Date.now() - t0 > 30000) throw new BusyError("time budget exhausted", lastKind, lastDetail);
       const ts = Date.now();
       try {
         const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
@@ -180,6 +181,15 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     contents.push({ role: "user", parts: responses });
   }
   } catch (e) {
+    // all direct Gemini models failed: try the Vercel AI Gateway fallback (fresh turn from the same history)
+    if (!opts.client && gatewayConfigured() && Date.now() - t0 < 40000) {
+      try {
+        const gw = await runViaGateway({ history: opts.history, message: opts.message, system: baseConfig.systemInstruction, asOf, deadlineMs: t0 + 55000 });
+        return { ...gw, timings, note: "Answered via Vercel AI Gateway fallback because Gemini was unavailable." };
+      } catch (ge) {
+        console.error("gateway fallback failed", (ge as Error).message);
+      }
+    }
     const kind: ErrKind = e instanceof BusyError ? e.kind : classify(e);
     const detail = e instanceof BusyError ? e.detail : errText(e);
     const computed = trace.filter((t) => t.ok);

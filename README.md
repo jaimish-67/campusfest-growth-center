@@ -112,7 +112,14 @@ Cuts: Paid Social → about ₹30k of retargeting only; Creators → one ₹15k 
 
 ## 7. Copilot
 
-* **Model:** `GEMINI_MODEL` (default `gemini-2.5-flash`). Server-side function-calling loop in `src/lib/copilot/agent.ts`, temperature 0.2, up to 8 tool rounds per question.
+* **Model:** a server-side function-calling loop in `src/lib/copilot/agent.ts` (up to 8 tool rounds, about a 55s budget per question). It walks a **model chain** of Flash-Lite first (separate, larger free quotas), then Flash: `GEMINI_MODEL` (if set) → 3.5-flash-lite → 3.1-flash-lite → 2.5-flash-lite → 2.5-flash → 3.5/3.6/3.7/3.8-flash. The chain is filtered to what `models.list` says the key can use.
+  * 503/500/504: 2 retries (1s, then 2s), then the next model.
+  * 429 quota: skip immediately and mark that model dead for 10 minutes.
+  * 404 (retired model): skip.
+  * The working model is cached for 10 minutes.
+  * **Fallback provider:** if every Gemini model fails, the same tools and prompt run through **Vercel AI Gateway** (`ai` SDK; OIDC auth on Vercel, or `AI_GATEWAY_API_KEY`; models from `AI_GATEWAY_MODELS`, default `google/gemini-2.5-flash,openai/gpt-4.1-mini`).
+  * If that also fails, the panel shows an accurate message (busy vs free-tier quota) with a Retry button, plus any numbers already computed by tools. No raw JSON is shown.
+  * `GET /api/copilot/diag` pings every available Flash model and reports status per model. It spends one request per model.
 * **Tools:** `get_kpis`, `get_funnel`, `compare_campaigns`, `get_timeseries`, `project_outcome`, `list_tasks`, `list_campaigns`, `get_bet_status`, `query_sql`, `calculate`, `propose_task`, `propose_campaign_update`.
 * **`query_sql` safety:**
   * a single SELECT/WITH only
@@ -135,7 +142,9 @@ npm install
 # .env.local
 DATABASE_URL=postgres://user:pass@host:5432/db     # Neon connection string in production
 GEMINI_API_KEY=...                                  # Google AI Studio key
-GEMINI_MODEL=gemini-2.5-flash                       # optional
+GEMINI_MODEL=gemini-3.5-flash-lite                  # optional: model to try first
+AI_GATEWAY_API_KEY=...                              # optional fallback outside Vercel (OIDC is automatic on Vercel)
+AI_GATEWAY_MODELS=google/gemini-2.5-flash,openai/gpt-4.1-mini   # optional
 npm run dev
 ```
 
