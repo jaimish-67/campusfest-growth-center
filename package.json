@@ -5,12 +5,19 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "seed:reset": "tsx --env-file-if-exists=.env.local scripts/seed.ts --reset",
+    "test": "tsx --env-file-if-exists=.env.local tests/metrics.test.ts",
+    "eval": "tsx --env-file-if-exists=.env.local tests/copilot_eval.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "next": "16.4.6",
+    "postgres": "^4.1.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -18,6 +25,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
