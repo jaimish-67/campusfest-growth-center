@@ -1,7 +1,7 @@
 import { runCopilot } from "@/lib/copilot/agent";
 import { handle, body } from "@/lib/http";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120;
 export async function POST(req: Request) {
   return handle(async () => {
     const b = await body(req);

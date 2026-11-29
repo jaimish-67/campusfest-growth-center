@@ -76,16 +76,30 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     systemInstruction: systemPrompt(asOf, opts.page || "Overview"),
     tools: [{ functionDeclarations: TOOL_DECLARATIONS as never }],
   };
-  const cfgFor = (model: string) => (/gemini-(1|2)\./.test(model) ? { ...baseConfig, temperature: 0.2 } : baseConfig);
+  let thinkingOk = true;
+  const cfgFor = (model: string) => {
+    const c: Record<string, unknown> = { ...baseConfig, httpOptions: { timeout: 45000 } };
+    if (/gemini-(1|2)\./.test(model)) c.temperature = 0.2;
+    if (thinkingOk && /gemini-2\.5/.test(model)) c.thinkingConfig = { thinkingBudget: 512 };
+    else if (thinkingOk && /gemini-[3-9]/.test(model)) c.thinkingConfig = { thinkingLevel: "LOW" };
+    return c;
+  };
+  const t0 = Date.now();
+  const timings: { model: string; ms: number }[] = [];
   let model = g.__geminiModel ?? GEMINI_MODEL();
   const tried = new Set<string>();
   async function generate() {
     for (let attempt = 0; attempt < 5; attempt++) {
+      const ts = Date.now();
       try {
         const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
         g.__geminiModel = model;
+        timings.push({ model, ms: Date.now() - ts });
         return r;
       } catch (e) {
+        timings.push({ model: `${model} (error)`, ms: Date.now() - ts });
+        const msg = (e as Error)?.message ?? "";
+        if (thinkingOk && /thinking/i.test(msg) && /400|INVALID_ARGUMENT/i.test(msg)) { thinkingOk = false; continue; }
         if (!isModelUnavailable(e)) throw e;
         tried.add(model);
         const next = await discoverFlashModel(ai as unknown as ModelLister, tried);
@@ -96,6 +110,9 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     throw new Error("No available Gemini Flash model found; set GEMINI_MODEL.");
   }
   for (let round = 0; round < MAX_ROUNDS; round++) {
+    if (Date.now() - t0 > 90000) {
+      return { reply: "This question needed more steps than the time limit allows. Please ask a narrower question (for example one channel or one metric).", contents, drafts, trace, model, timings };
+    }
     const res = await generate();
     const cand = res.candidates?.[0];
     const content = cand?.content;
@@ -107,7 +124,7 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     const calls = content.parts.filter((p) => p.functionCall);
     if (!calls.length) {
       const reply = content.parts.map((p) => (p.thought ? "" : p.text ?? "")).join("").trim();
-      return { reply: reply || "(no text)", contents, drafts, trace, model };
+      return { reply: reply || "(no text)", contents, drafts, trace, model, timings };
     }
     const responses: Part[] = [];
     for (const p of calls) {
@@ -128,5 +145,27 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
     }
     contents.push({ role: "user", parts: responses });
   }
-  return { reply: "I hit the tool-call limit for one question. Try asking a narrower question.", contents, drafts, trace };
+  return { timings, reply: "I hit the tool-call limit for one question. Try asking a narrower question.", contents, drafts, trace };
+}
+
+
+/** Diagnostics for /api/copilot/diag: which Flash models the key can see, and one timed ping. No secrets returned. */
+export async function copilotDiag() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return { gemini_key_present: false };
+  const ai = new GoogleGenAI({ apiKey });
+  const flash: string[] = [];
+  let list_error: string | null = null;
+  try {
+    const pager = await ai.models.list({ config: { pageSize: 200 } });
+    for await (const m of pager) if (/flash/i.test(m.name ?? "")) flash.push((m.name ?? "").replace(/^models\//, ""));
+  } catch (e) { list_error = (e as Error).message.slice(0, 300); }
+  const model = g.__geminiModel ?? GEMINI_MODEL();
+  const t = Date.now();
+  let ping: string;
+  try {
+    const r = await ai.models.generateContent({ model, contents: [{ role: "user", parts: [{ text: "Reply with the word ok." }] }] });
+    ping = (r.text ?? "").slice(0, 50);
+  } catch (e) { ping = `error: ${(e as Error).message.slice(0, 300)}`; }
+  return { gemini_key_present: true, configured_model: GEMINI_MODEL(), model_in_use: g.__geminiModel ?? null, ping_model: model, ping, ping_ms: Date.now() - t, flash_models: flash, list_error };
 }
