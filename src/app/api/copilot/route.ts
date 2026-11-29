@@ -10,8 +10,8 @@ export async function POST(req: Request) {
     try {
       return await runCopilot({ history: (b.history as never) ?? [], message, asOf: b.asOf as string, page: b.page as string });
     } catch (e) {
-      const m = (e as Error).message || String(e);
-      return { error: "llm_error", reply: `The copilot could not reach the model: ${m.slice(0, 300)}`, contents: b.history ?? [], drafts: [], trace: [] };
+      console.error("copilot error", (e as Error).message);
+      return { error: "llm_error", retryable: true, reply: "The copilot could not reach the AI model just now. Please press Retry in a few seconds.", contents: b.history ?? [], drafts: [], trace: [] };
     }
   });
 }

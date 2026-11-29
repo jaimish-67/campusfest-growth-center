@@ -5,13 +5,16 @@ import { normalizeAsOf } from "../metrics";
 
 export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
 // Model actually used after fallback (Google retires model ids; a 404 triggers auto-discovery of a current Flash model).
-const g = globalThis as unknown as { __geminiModel?: string };
-export const resolvedModel = () => g.__geminiModel ?? null;
+const g = globalThis as unknown as { __geminiModel?: string; __geminiModelAt?: number };
+const MODEL_CACHE_MS = 10 * 60 * 1000;
+export const resolvedModel = () => (g.__geminiModel && Date.now() - (g.__geminiModelAt ?? 0) < MODEL_CACHE_MS ? g.__geminiModel : null);
 
 function isModelUnavailable(e: unknown) {
   const m = (e as Error)?.message ?? String(e);
   return /"code":\s*404|NOT_FOUND|no longer available|is not found|not supported for generateContent/i.test(m);
 }
+
+export class BusyError extends Error {}
 
 function isBusy(e: unknown) {
   const m = (e as Error)?.message ?? String(e);
@@ -30,13 +33,15 @@ async function discoverFlashModel(ai: ModelLister, exclude: Set<string>): Promis
         const name = (m.name ?? "").replace(/^models\//, "");
         const actions = m.supportedActions ?? ["generateContent"];
         if (!actions.includes("generateContent")) continue;
-        if (!/flash/i.test(name) || /lite|image|tts|live|audio|embed|thinking|exp|preview/i.test(name)) continue;
+        if (!/flash/i.test(name) || /image|tts|live|audio|embed|thinking|exp|preview|omni/i.test(name)) continue;
         candidates.push(name);
       }
     }
   } catch { /* listing not allowed: fall back to static list */ }
   const ver = (n: string) => Number((/(\d+(?:\.\d+)?)/.exec(n) ?? ["0", "0"])[1]);
-  candidates.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
+  const lite = (n: string) => (/lite/i.test(n) ? 1 : 0);
+  // chain: newest full Flash models first, then Flash-Lite, newest first
+  candidates.sort((a, b) => lite(a) - lite(b) || ver(b) - ver(a) || a.length - b.length);
   if (candidates.length) gl.__flashList = candidates;
   const ordered = [...candidates, "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"];
   return ordered.find((n) => !exclude.has(n)) ?? null;
@@ -85,7 +90,7 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   };
   let thinkingOk = true;
   const cfgFor = (model: string) => {
-    const c: Record<string, unknown> = { ...baseConfig, httpOptions: { timeout: 45000 } };
+    const c: Record<string, unknown> = { ...baseConfig, httpOptions: { timeout: 28000 } };
     if (/gemini-(1|2)\./.test(model)) c.temperature = 0.2;
     if (thinkingOk && /gemini-2\.5/.test(model)) c.thinkingConfig = { thinkingBudget: 512 };
     else if (thinkingOk && /gemini-[3-9]/.test(model)) c.thinkingConfig = { thinkingLevel: "LOW" };
@@ -93,16 +98,17 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   };
   const t0 = Date.now();
   const timings: { model: string; ms: number }[] = [];
-  let model = g.__geminiModel ?? GEMINI_MODEL();
+  let model = resolvedModel() ?? GEMINI_MODEL();
   const tried = new Set<string>();
   async function generate() {
-    let retriedBusy = false;
-    for (let attempt = 0; attempt < 7; attempt++) {
-      if (Date.now() - t0 > 80000) throw new Error("Model did not respond in time (busy). Please try again.");
+    let busyRetries = 0;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      if (Date.now() - t0 > 48000) throw new BusyError("time budget exhausted");
       const ts = Date.now();
       try {
         const r = await ai.models.generateContent({ model, contents, config: cfgFor(model) });
         g.__geminiModel = model;
+        g.__geminiModelAt = Date.now();
         timings.push({ model, ms: Date.now() - ts });
         return r;
       } catch (e) {
@@ -110,21 +116,22 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
         const msg = (e as Error)?.message ?? "";
         if (thinkingOk && /thinking/i.test(msg) && /400|INVALID_ARGUMENT/i.test(msg)) { thinkingOk = false; continue; }
         const busy = isBusy(e);
-        if (busy && !retriedBusy) { retriedBusy = true; await new Promise((r) => setTimeout(r, 1200)); continue; }
+        if (busy && busyRetries < 2) { busyRetries++; await new Promise((r) => setTimeout(r, 1000 * busyRetries)); continue; }
         if (!busy && !isModelUnavailable(e)) throw e;
-        // model retired or still overloaded: move to the next available Flash model
+        // retired, or still overloaded after 2 retries: next model in the chain
         tried.add(model);
         if (g.__geminiModel === model) g.__geminiModel = undefined;
         const next = await discoverFlashModel(ai as unknown as ModelLister, tried);
-        if (!next) throw e;
+        if (!next) throw new BusyError(msg);
         model = next;
-        retriedBusy = false;
+        busyRetries = 0;
       }
     }
-    throw new Error("No available Gemini Flash model responded; try again or set GEMINI_MODEL.");
+    throw new BusyError("no model responded");
   }
+  try {
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    if (Date.now() - t0 > 90000) {
+    if (Date.now() - t0 > 50000) {
       return { reply: "This question needed more steps than the time limit allows. Please ask a narrower question (for example one channel or one metric).", contents, drafts, trace, model, timings };
     }
     const res = await generate();
@@ -158,6 +165,21 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
       responses.push({ functionResponse: { id: fc.id, name: fc.name, response: { result: json } } });
     }
     contents.push({ role: "user", parts: responses });
+  }
+  } catch (e) {
+    const busy = e instanceof BusyError || isBusy(e) || isModelUnavailable(e);
+    const computed = trace.filter((t) => t.ok);
+    const partial = computed.length
+      ? "\n\nNumbers already computed from the database before the model stopped:\n" + computed.map((t) => `- ${t.tool}: ${t.preview.slice(0, 220)}`).join("\n")
+      : "";
+    return {
+      error: busy ? "busy" : "llm_error",
+      retryable: true,
+      reply: (busy
+        ? "The AI model is busy right now (Google reported high demand). I retried and tried other available models. Please press Retry in a few seconds."
+        : "The copilot hit an error talking to the model. Please press Retry.") + partial,
+      contents: opts.history, drafts: [], trace, timings,
+    };
   }
   return { timings, reply: "I hit the tool-call limit for one question. Try asking a narrower question.", contents, drafts, trace };
 }

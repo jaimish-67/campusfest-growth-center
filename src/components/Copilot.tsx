@@ -7,7 +7,7 @@ import { Pill } from "./ui";
 
 type Draft = { draft_id: string; kind: string; payload: Record<string, unknown>; campaign_id?: string; summary: string; rationale?: string; state?: "pending" | "saved" | "cancelled" | "error"; note?: string };
 type Trace = { tool: string; args: unknown; ok: boolean; ms: number; preview: string };
-type Msg = { role: "user" | "assistant"; text: string; drafts?: Draft[]; trace?: Trace[]; error?: boolean };
+type Msg = { role: "user" | "assistant"; text: string; drafts?: Draft[]; trace?: Trace[]; error?: boolean; retry?: string };
 
 const SUGGEST = [
   "Why did we miss the visitor goal?",
@@ -39,11 +39,12 @@ export default function Copilot() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, history, notes]);
 
-  async function send(text: string) {
+  async function send(text: string, isRetry = false) {
     const q = text.trim();
     if (!q || busy) return;
     setInput("");
-    setMsgs((m) => [...m, { role: "user", text: q }]);
+    if (isRetry) setMsgs((m) => m.filter((x, i) => !(i === m.length - 1 && x.retry)));
+    else setMsgs((m) => [...m, { role: "user", text: q }]);
     setBusy(true);
     const message = notes.length ? `${notes.join("\n")}\n\n${q}` : q;
     try {
@@ -53,9 +54,11 @@ export default function Copilot() {
       });
       const j = await r.json().catch(() => ({ reply: `HTTP ${r.status}`, error: "http" }));
       if (j.contents && !j.error) { setHistory(j.contents); setNotes([]); }
-      setMsgs((m) => [...m, { role: "assistant", text: j.reply ?? j.error ?? "No reply", drafts: (j.drafts ?? []).map((d: Draft) => ({ ...d, state: "pending" })), trace: j.trace, error: Boolean(j.error) }]);
-    } catch (e) {
-      setMsgs((m) => [...m, { role: "assistant", text: `Network error: ${String(e)}`, error: true }]);
+      const fallback = r.ok ? "No reply" : r.status === 504 ? "The request timed out. Please press Retry." : `The copilot is unavailable (HTTP ${r.status}). Please press Retry.`;
+      const text = typeof j.reply === "string" && !/^HTTP \d+$/.test(j.reply) ? j.reply : fallback;
+      setMsgs((m) => [...m, { role: "assistant", text, drafts: (j.drafts ?? []).map((d: Draft) => ({ ...d, state: "pending" })), trace: j.trace, error: Boolean(j.error) || !r.ok, retry: (j.retryable || !r.ok) && j.error !== "missing_key" ? q : undefined }]);
+    } catch {
+      setMsgs((m) => [...m, { role: "assistant", text: "Network problem reaching the copilot. Please press Retry.", error: true, retry: q }]);
     } finally {
       setBusy(false);
     }
@@ -114,6 +117,9 @@ export default function Copilot() {
             ) : (
               <div className={`rounded-lg border px-3 py-2 ${m.error ? "border-[#F2C7C7] bg-[#FBEAEA]" : "border-line bg-paper"}`}>
                 <Markdown text={m.text} />
+                {m.retry && i === msgs.length - 1 && (
+                  <button className="btn btn-primary mt-2" disabled={busy} onClick={() => send(m.retry!, true)}>Retry</button>
+                )}
                 {m.drafts && m.drafts.length > 0 && (
                   <div className="mt-2 space-y-2">
                     {m.drafts.filter((d) => d.state === "pending").length > 1 && (

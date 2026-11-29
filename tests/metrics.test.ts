@@ -254,6 +254,15 @@ async function main() {
     assert.notEqual(calls2[calls2.length - 1], "gemini-9.9-flash");
     delete (globalThis as { __geminiModel?: string }).__geminiModel;
     delete (globalThis as { __flashList?: string[] }).__flashList;
+    // everything busy: friendly, retryable message (never raw JSON)
+    const allBusy = { models: { generateContent: async () => { throw new Error('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}'); }, list: async () => (async function* () { yield { name: "models/gemini-9.9-flash", supportedActions: ["generateContent"] }; })() } };
+    process.env.GEMINI_MODEL = "gemini-9.9-flash";
+    const r3 = (await runCopilot({ history: [], message: "hi", client: allBusy as never })) as { error?: string; reply: string; retryable?: boolean };
+    delete process.env.GEMINI_MODEL;
+    assert.equal(r3.error, "busy");
+    assert.equal(r3.retryable, true);
+    assert.ok(!r3.reply.includes("{"), r3.reply);
+    delete (globalThis as { __flashList?: string[] }).__flashList;
   });
 
   console.log("2026 model & rules");
