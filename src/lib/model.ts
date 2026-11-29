@@ -53,7 +53,9 @@ export const SCENARIOS: Record<Scenario, {
   base: { e_partner: 0.8, e_paid: 0.7, showlift_pp: 6, waitlist: 60, sponsors: 3, regs_per_sponsor: 40, reserve_cpa: null, label: "Base" },
   stretch: { e_partner: 1.0, e_paid: 0.7, showlift_pp: 10, waitlist: 70, sponsors: 8, regs_per_sponsor: 60, reserve_cpa: 90, label: "Stretch" },
 };
-export const CONFIRMED_SHOWUP_2025 = 77;
+export const CONFIRMED_SHOWUP_2025 = 77; // % (sourced)
+// ● busiest day (12 Apr 2025) had 1,430 unique visitors of 2,050 total = 0.698 (725 / 2,050 = 35% came both days)
+export const PEAK_DAY_FACTOR = 1430 / 2050;
 // Flag thresholds on marginal ₹ per extra attendee: scale below 2025's blended ₹134/visitor (rounded to ₹130), stop above 2.5× the ₹100 base target
 export const SCALE_MAX_MARGINAL = 130;
 export const STOP_MIN_MARGINAL = 250; // % (sourced)
@@ -156,7 +158,7 @@ export function projectOutcome(opts: {
     scenario, allocation: alloc, total_allocated: totalAllocated, budget: TOTAL_BUDGET,
     over_budget: Math.max(0, totalAllocated - TOTAL_BUDGET), channels, baseline_2025: baseline2025,
     reallocation_mix: mix, walkins, showup_lift: showup, waitlist_recovery: waitlist, sponsor, reserve, total,
-    cost_per_attendee: total > 0 ? totalAllocated / total : 0, peak_day: total * 0.68, bridge,
+    cost_per_attendee: total > 0 ? totalAllocated / total : 0, peak_day: total * PEAK_DAY_FACTOR, bridge,
     assumptions: [
       `○ Response curve attendees = a2025 × (spend26/spend25)^e, e = ${p.e_partner} partner-led, ${p.e_paid} paid.`,
       `○ Show-up rescue lifts confirmed show-up by ${p.showlift_pp}pp at ₹20k (scaled linearly if less is allocated).`,
@@ -164,7 +166,7 @@ export function projectOutcome(opts: {
       `○ ${p.sponsors} sponsors × ${p.regs_per_sponsor} regs × 77% show-up at ₹5k (scaled linearly if less).`,
       p.reserve_cpa ? `○ Reserve reinvested in winners at ₹${p.reserve_cpa}/attendee.` : "○ Reserve held back (not counted) in the base case.",
       `● Walk-ins held at the 2025 level (${walkins}).`,
-      "○ Peak day ≈ 0.68 × unique visitors (32% of 2025 visitors came both days); venue cap assumed 3,000/day.",
+      "● Peak day ≈ 0.70 × unique visitors (busiest 2025 day had 1,430 of 2,050; 35% came both days). ○ Venue cap assumed 3,000/day.",
     ],
   };
 }

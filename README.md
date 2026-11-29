@@ -3,6 +3,8 @@
 A working growth product for the RISA Labs Growth APM case, **Track A: attendee growth for a college fest**.
 It replays the real (fictional) CampusFest 2025 data so you can see the campaign mid-flight, diagnoses each channel, models a 2026 plan for Chennai on the same ₹3,00,000 budget, tracks campaigns and tasks, and includes a Gemini copilot that answers from the live database and drafts actions for you to confirm.
 
+> **Strategy, research, assumptions and calculations:** [docs/STRATEGY.md](docs/STRATEGY.md) (with `docs/audit.py`, which recomputes every 2025 number from the xlsx, and `docs/model_runs.py`, which reproduces the 2026 model runs). This README covers the product and setup.
+
 Stack: Next.js 16 (App Router, TypeScript) · Tailwind 4 · Recharts · Postgres (Neon in production, via `postgres.js`) · Google Gemini (`@google/genai`) with function calling.
 
 ---
@@ -64,7 +66,7 @@ SQL functions: `f_kpis(d)`, `f_campaign_metrics(d)`, `f_daily(d)`, `f_registrati
 | Creator Partners | 59,000 | 490 | 350 | 175 | 50% | 169 | 337 |
 | **Total** | **2,74,000** | **3,500** | **2,800** | **1,925 (+125 walk-ins = 2,050)** | 69% | 98 | 134 |
 
-Other findings from the data (●): 725 visitors came on both days. 575 confirmed registrants didn't show. Nurture email clickers and non-clickers both showed up at 69%; people who asked a question showed up at 79%. Registrants who signed up more than 30 days ahead showed up 65% of the time vs 73% for later ones. All 88 waitlisted registrants failed to attend. Registrations peaked in the 3 weeks starting 17 Mar (324 / 354 / 346 external registrations per Monday-start week; 331 / 356 / 346 counting all registrations) and dropped to 170 in the final week before the fest. Paid Social and Creators took 56% of spend but produced 27% of registered attendees.
+Other findings from the data (●): 725 visitors (35%) came on both days. Registered people were 2,800 (external) vs the 3,200 goal (−12.5%); the 2,840 registration rows include 40 internal. 575 confirmed registrants didn't show. Nurture email clickers and non-clickers both showed up at 69%; people who asked a question showed up at 79%. Registrants who signed up more than 30 days ahead showed up 65% of the time vs 73% for later ones. All 88 waitlisted registrants failed to attend. Registrations peaked in the 3 weeks starting 17 Mar (324 / 354 / 346 external registrations per Monday-start week; 331 / 356 / 346 counting all registrations) and dropped to 170 in the final week before the fest. Paid Social and Creators took 56% of spend but produced 27% of registered attendees.
 
 ---
 
@@ -73,9 +75,9 @@ Other findings from the data (●): 725 visitors came on both days. 575 confirme
 * ● All 2025 numbers above come from the dataset.
 * ○ **Mid-flight projection** (Overview, before the event): trailing 14-day registration run-rate × days left until 11 Apr, × 0.69 attendees per registration (the 2025 final rate, used as an assumption), + 125 walk-ins. After 13 Apr the measured actual is shown.
 * ○ Linear spend pacing from 15 Jan to 13 Apr against the budget in force.
-* ○ 2026 response curve and levers (next section). The venue cap of 3,000 admits/day is assumed. Peak day = 0.68 × unique visitors (● 32% of 2025 visitors came both days).
+* ○ 2026 response curve and levers (next section). The venue cap of 3,000 admits/day is assumed. ● Peak day ≈ 0.70 × unique visitors: the busiest 2025 day (12 Apr) had 1,430 of 2,050, and 35% of visitors (725 / 2,050) came both days.
 * ○ Copilot drafts default to owners named in the data (Meera Iyer, Arjun Verma, Nisha Rao, Dev Malhotra) or the role named in the plan.
-* ◆ Chennai: about 465 colleges (CollegeDekho). Saarang (IIT Madras) reported 80,000+ expected footfall (PIB, Jan 2026).
+* ◆ Chennai: about 460 colleges (CollegeDekho shows 459). Saarang (IIT Madras) reported 80,000+ expected footfall (PIB, Jan 2026).
 
 ---
 
@@ -88,21 +90,23 @@ Other findings from the data (●): 725 visitors came on both days. 575 confirme
 * Sponsor codes: sponsors × regs per sponsor × 77%, i.e. 3 × 40 (base) or 8 × 60 (stretch) at ₹5k, scaled down linearly if less.
 * Reserve: not counted in base; reinvested at ₹90/attendee in stretch.
 * **Base: 2,050 → reallocation 2,644 → +196 show-up → +60 waitlist → +92 sponsor = 2,993 (₹100/attendee).**
-* **Stretch: reallocation 2,979 → +371 → +70 → +370 → +111 reserve = 3,900 (₹77/attendee), peak day ≈ 2,652 < 3,000 cap.**
+* **Stretch: reallocation 2,979 → +371 → +70 → +370 → +111 reserve = 3,900 (₹77/attendee), peak day ≈ 2,720 < 3,000 cap (base ≈ 2,088).**
 * Marginal ₹ per extra attendee = spend / (e × attendees). Channel flag: **Scale** if marginal ≤ ₹130 (each extra rupee beats 2025's blended ₹134/visitor) and 2025 show-up ≥ 75%; **Stop** if marginal > ₹250 (2.5× the ₹100 base target); otherwise **Change**. At the default base allocation: College Partnerships ₹123, Referrals ₹103, Community ₹127 and Organic ₹91 → Scale; Ambassadors ₹142 → Change (switch to pay-per-check-in); Paid Social ₹278 and Creators ₹319 → Stop broad spend (retargeting / one test only).
 * Bet thresholds (Planner bet tracker and the copilot's `get_bet_status`): Club Alliances scale at ≥8 regs/club and ≤₹100/attendee, stop below 3 after 2 waves. Show-up Rescue scale at ≥+5pp with reg drop <10%, stop below +2pp or reg drop >20%. Referral scale at ≥0.4 regs/referrer, stop below 0.15. Ambassadors: recruit more if top quartile ≥2× median; drop the bottom quartile if below 25% of median for 2 weeks. Sponsor scale at ≥40 regs/sponsor and ≤₹120 effective, stop below 15 after 2 posts.
 
-## 6. Prioritisation framework
+## 6. Prioritisation framework: ICE
 
-Bets are ranked by **₹ per incremental attendee × confidence × time-to-impact**:
+Bets are ranked by **ICE = Impact × Confidence × Ease** (each 1–10). Impact = incremental attendees in the base model; Confidence = strength of 2025 evidence; Ease = cost, time to impact and execution load. The Planner's bet tracker and the copilot's `get_bet_status` use this order.
 
-1. **College Club Alliances.** 86% show-up, ₹81/attendee ●. +478 attendees, ₹85k.
-2. **Show-up Rescue.** WhatsApp reminders at T-7 and T-1, a QR pass for everyone, and a ₹99 refundable deposit A/B-tested on half. Targets the 575 confirmed no-shows ●; email had no effect ●. +196, ₹20k.
-3. **Referral Loop "Bring-3".** ₹69/attendee, 79% show-up ●. +273, ₹45k.
-4. **Ambassadors paid per verified check-in.** 75% show-up ●. +94, ₹55k.
-5. **Sponsor co-promotion with unique codes.** ○ Measured by code, since 2025 data can't prove sponsor lift. +92, ₹5k.
+| # | Bet | I×C×E | ICE | +Attendees (base) | Budget |
+|---|---|---|---|---|---|
+| 1 | **College Club Alliances** (86% show-up, ₹81/attendee ●) | 10×9×6 | **540** | +478 | ₹85k |
+| 2 | **Referral Loop "Bring-3"** (₹69/attendee, 79% show-up ●) | 6×8×8 | **384** | +273 | ₹45k |
+| 3 | **Show-up Rescue**: WhatsApp T-7/T-1, QR pass, ₹99 deposit A/B (575 confirmed no-shows ●; lift size ○) | 4×6×9 | **216** | +196 | ₹20k |
+| 4 | **Ambassadors paid per verified check-in** (75% show-up ●) | 2×7×7 | **98** | +94 | ₹55k |
+| 5 | **Sponsor co-promotion** with unique codes (no 2025 proof of lift ○) | 2×3×9 | **54** | +92 | ₹5k |
 
-Cuts: Paid Social → about ₹30k of retargeting only; Creators → one ₹15k tracked test; no more nurture email; no celebrity influencer. Decision gates: week 3, week 6, and T-3 weeks.
+Cuts: Paid Social → about ₹30k of retargeting only; Creators → one ₹15k tracked test; no more nurture email; no celebrity influencer. Decision gates: week 3, week 6, and T-3 weeks. Full reasoning: [docs/STRATEGY.md](docs/STRATEGY.md) §5.
 
 ---
 
@@ -172,5 +176,5 @@ Next.js, React, Tailwind CSS, Recharts, postgres.js, Neon Postgres, Google Gemin
 ## 12. Sources
 
 * Dataset: *Attendee Dataset.xlsx* (RISA Labs assignment; fictional CampusFest 2025, records 15 Jan to 20 Apr 2025).
-* ◆ CollegeDekho: about 465 colleges in Chennai.
+* ◆ CollegeDekho: about 460 colleges in Chennai ("Showing 459 Colleges in Chennai", checked 29 Nov 2026).
 * ◆ PIB (Press Information Bureau), Jan 2026: Saarang 2026, IIT Madras, 80,000+ expected footfall.

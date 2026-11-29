@@ -7,7 +7,7 @@ import { projectOutcome, DEFAULT_ALLOCATION, CHANNELS, OTHER_BUCKETS, TOTAL_BUDG
 import TaskForm, { type TaskDraft } from "@/components/TaskForm";
 
 type PlanApi = { baseline: Baseline; walkins: number; visitors: number; live: boolean; allocation: Record<string, number> };
-type Bet = { key: string; name: string; indicator: string; risk: string; fields: { key: string; label: string }[]; values: Record<string, number | null>; verdict: string; reason: string; updated_at: string | null };
+type Bet = { key: string; name: string; indicator: string; risk: string; ice: { i: number; c: number; e: number; score: number; rank: number }; fields: { key: string; label: string }[]; values: Record<string, number | null>; verdict: string; reason: string; updated_at: string | null };
 const PLAN_ID: Record<string, string> = {
   "College Partnerships": "P01", "Student Referrals": "P02", "Campus Ambassadors": "P03", "Community Groups": "P04", "Organic Search": "P05",
   "Paid Social": "P06", "Creator Partners": "P07", "Show-up Rescue": "P08", "Sponsor co-promotion": "P09", "Reserve for winners": "P10",
@@ -56,7 +56,7 @@ export default function Planner() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Kpi label={`Projected visitors · ${scenario} ○`} value={fmtInt(p.total)} sub={<>vs {fmtInt(p.baseline_2025)} in 2025 ● ({p.baseline_2025 ? `${(p.total / p.baseline_2025).toFixed(2)}×` : "—"})</>} />
         <Kpi label="₹ per attendee ○" value={fmtInr(p.cost_per_attendee)} sub="Total allocated ÷ projected visitors" />
-        <Kpi label="Peak day ○" value={fmtInt(p.peak_day)} tone={p.peak_day > 3000 ? "bad" : "good"} pct={p.peak_day / 3000} sub="0.68 × unique; venue cap 3,000/day (assumed)" />
+        <Kpi label="Peak day ○" value={fmtInt(p.peak_day)} tone={p.peak_day > 3000 ? "bad" : "good"} pct={p.peak_day / 3000} sub="≈0.70 × unique (2025 busiest day); venue cap 3,000/day (assumed)" />
         <Kpi label="Allocated" value={fmtInr(p.total_allocated)} tone={remaining < 0 ? "bad" : "good"} pct={p.total_allocated / TOTAL_BUDGET}
           sub={remaining < 0 ? <span className="text-stop">Over budget by {fmtInr(-remaining)}</span> : <>{fmtInr(remaining)} unallocated</>} />
         <Kpi label="Reallocation alone ○" value={`+${fmtInt(p.reallocation_mix + p.walkins - p.baseline_2025)}`} sub="Channel mix change before new levers" />
@@ -115,7 +115,7 @@ export default function Planner() {
         </div>
       </div>
 
-      <Card eyebrow="Bets tracker · thresholds from the plan" title="Enter leading indicators at each gate (wk 3, wk 6, T−3 wks) to get a Scale / Change / Stop call"
+      <Card eyebrow="Bets tracker · thresholds from the plan" title="Bets ranked by ICE (Impact × Confidence × Ease). Enter leading indicators at each gate (wk 3, wk 6, T−3 wks) to get a Scale / Change / Stop call"
         right={<button className="btn" onClick={() => ask("Check the bet tracker: which bets should we scale, change or stop right now, and what tasks follow?")}>Ask copilot →</button>}>
         {bets.error && <ErrorBox error={bets.error} />}
         <div className="grid md:grid-cols-2 xl:grid-cols-5 gap-3">
@@ -138,7 +138,8 @@ function BetCard({ bet, onSaved }: { bet: Bet; onSaved: () => void }) {
   }
   return (
     <div className="border border-line rounded p-3 bg-white">
-      <div className="flex justify-between items-start gap-2"><div className="font-medium text-[13px]">{bet.name}</div><Pill kind={bet.verdict}>{bet.verdict}</Pill></div>
+      <div className="flex justify-between items-start gap-2"><div className="font-medium text-[13px]"><span className="font-mono text-mid mr-1">#{bet.ice.rank}</span>{bet.name}</div><Pill kind={bet.verdict}>{bet.verdict}</Pill></div>
+      <div className="eyebrow mb-1">ICE {bet.ice.score} = {bet.ice.i}×{bet.ice.c}×{bet.ice.e}</div>
       <div className="text-[11px] text-mid mb-2">{bet.indicator}</div>
       <div className="space-y-1">
         {bet.fields.map((f) => (

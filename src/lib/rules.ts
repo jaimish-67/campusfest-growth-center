@@ -1,18 +1,24 @@
 // Scale / Change / Stop rules engine for the 2026 bets (thresholds from SPEC).
 export type Verdict = "scale" | "change" | "stop" | "awaiting";
 export type BetField = { key: string; label: string };
-export type BetDef = { key: string; name: string; indicator: string; risk: string; fields: BetField[] };
+export type BetDef = { key: string; name: string; indicator: string; risk: string; ice: { i: number; c: number; e: number; score: number; rank: number }; fields: BetField[] };
 
+// Ranked by ICE = Impact × Confidence × Ease (1–10 each); see docs/STRATEGY.md §5
 export const BETS: BetDef[] = [
   { key: "clubs", name: "College Club Alliances", indicator: "regs per signed club; ₹/attendee", risk: "Clubs sign but don't mobilise members",
+    ice: { i: 10, c: 9, e: 6, score: 540, rank: 1 },
     fields: [{ key: "signed_clubs", label: "Signed clubs" }, { key: "club_regs", label: "Registrations via clubs" }, { key: "spend", label: "Spend ₹" }, { key: "attendees", label: "Attendees (if known)" }, { key: "waves", label: "Waves run" }] },
-  { key: "showup", name: "Show-up Rescue", indicator: "show-up lift vs control; deposit-arm reg drop", risk: "Deposit suppresses registrations",
-    fields: [{ key: "treatment_showup_pct", label: "Treatment show-up %" }, { key: "control_showup_pct", label: "Control show-up %" }, { key: "deposit_reg_drop_pct", label: "Deposit-arm reg drop %" }] },
   { key: "referral", name: "Referral Loop (Bring-3)", indicator: "regs per referrer", risk: "Rewards cannibalise organic",
+    ice: { i: 6, c: 8, e: 8, score: 384, rank: 2 },
     fields: [{ key: "referrers", label: "Active referrers" }, { key: "referral_regs", label: "Referred registrations" }] },
+  { key: "showup", name: "Show-up Rescue", indicator: "show-up lift vs control; deposit-arm reg drop", risk: "Deposit suppresses registrations",
+    ice: { i: 4, c: 6, e: 9, score: 216, rank: 3 },
+    fields: [{ key: "treatment_showup_pct", label: "Treatment show-up %" }, { key: "control_showup_pct", label: "Control show-up %" }, { key: "deposit_reg_drop_pct", label: "Deposit-arm reg drop %" }] },
   { key: "ambassadors", name: "Ambassadors (pay per check-in)", indicator: "verified check-ins per ambassador / week", risk: "Gaming / fake registrations",
+    ice: { i: 2, c: 7, e: 7, score: 98, rank: 4 },
     fields: [{ key: "median_checkins", label: "Median check-ins/amb/wk" }, { key: "top_quartile_checkins", label: "Top-quartile check-ins/amb/wk" }, { key: "bottom_quartile_checkins", label: "Bottom-quartile check-ins/amb/wk" }, { key: "weeks_low", label: "Weeks bottom quartile low" }] },
   { key: "sponsor", name: "Sponsor co-promotion", indicator: "regs per code / sponsor", risk: "No incremental lift",
+    ice: { i: 2, c: 3, e: 9, score: 54, rank: 5 },
     fields: [{ key: "sponsors", label: "Sponsors live" }, { key: "code_regs", label: "Registrations via codes" }, { key: "spend", label: "Spend ₹" }, { key: "posts", label: "Posts per sponsor" }] },
 ];
 

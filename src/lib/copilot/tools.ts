@@ -96,7 +96,7 @@ export const TOOL_DECLARATIONS = [
   },
   {
     name: "get_bet_status",
-    description: "Scale / Change / Stop verdicts for the five 2026 bets based on the leading-indicator values the team has entered (thresholds from the plan).",
+    description: "The five 2026 bets in ICE priority order (Impact × Confidence × Ease) with Scale / Change / Stop verdicts based on the leading-indicator values the team has entered (thresholds from the plan).",
   },
   {
     name: "query_sql",
@@ -233,7 +233,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       return {
         bets: BETS.map((b) => {
           const vals = (rows.find((r) => r.bet_key === b.key)?.values ?? {}) as Record<string, unknown>;
-          return { bet: b.name, indicator: b.indicator, values: vals, ...evaluateBet(b.key, vals) };
+          return { rank: b.ice.rank, bet: b.name, ice_score: b.ice.score, ice: `${b.ice.i}×${b.ice.c}×${b.ice.e}`, indicator: b.indicator, values: vals, ...evaluateBet(b.key, vals) };
         }),
         note: "Values are entered by the team on the Planner page (2026 is simulated; no 2026 actuals exist in the dataset).",
       };
