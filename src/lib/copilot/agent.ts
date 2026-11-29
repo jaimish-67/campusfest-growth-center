@@ -3,6 +3,7 @@ import { TOOL_DECLARATIONS, runTool, type Draft } from "./tools";
 import { systemPrompt } from "./prompt";
 import { normalizeAsOf } from "../metrics";
 import { deterministicAnswer, FALLBACK_BANNER } from "./router";
+import { runBackupLLM, backupProviderNames } from "./openai_compat";
 
 // Model chain. Flash-Lite first: separate (larger) free-tier quotas and lower latency. GEMINI_MODEL, if set, is tried first.
 export const DEFAULT_CHAIN = [
@@ -85,12 +86,10 @@ function firstUserIndex(contents: Content[]) {
 
 type GenClient = { models: { generateContent: (req: { model: string; contents: Content[]; config: unknown }) => Promise<{ candidates?: { content?: Content; finishReason?: string }[] }> } };
 
-export async function runCopilot(opts: { history: Content[]; message: string; asOf?: string; page?: string; client?: GenClient }) {
+export async function runCopilot(opts: { history: Content[]; message: string; asOf?: string; page?: string; client?: GenClient; oidc?: string | null; noBackup?: boolean }) {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey && !opts.client) {
-    return { error: "missing_key", reply: "The copilot is not configured: set the GEMINI_API_KEY environment variable (and optionally GEMINI_MODEL) and redeploy. Dashboards, planner and execution still work without it.", contents: opts.history, drafts: [], trace: [] };
-  }
-  const ai: GenClient = opts.client ?? (new GoogleGenAI({ apiKey: apiKey! }) as unknown as GenClient);
+  const noGemini = !apiKey && !opts.client;
+  const ai: GenClient = opts.client ?? (new GoogleGenAI({ apiKey: apiKey || "none" }) as unknown as GenClient);
   const { asOf } = normalizeAsOf(opts.asOf);
   let contents: Content[] = compactHistory(Array.isArray(opts.history) ? opts.history : []);
   contents = contents.slice(firstUserIndex(contents));
@@ -111,7 +110,7 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   };
   const t0 = Date.now();
   const timings: { model: string; ms: number }[] = [];
-  const chain = await modelChain(ai as unknown as ModelLister);
+  const chain = noGemini ? [] : await modelChain(ai as unknown as ModelLister);
   let idx = 0;
   let model = chain[0];
   let lastKind: ErrKind = "busy";
@@ -183,7 +182,20 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
   } catch (e) {
     const kind: ErrKind = e instanceof BusyError ? e.kind : classify(e);
     const detail = e instanceof BusyError ? e.detail : errText(e);
-    // Deterministic fallback: quota, busy or any model failure. No LLM is called on this path.
+    // Backup LLM providers (Groq / Cerebras / OpenRouter / OpenAI / Vercel AI Gateway), same tools and prompt.
+    if (!opts.noBackup) {
+      try {
+        const b = await runBackupLLM({ history: opts.history, message: opts.message, system: baseConfig.systemInstruction, asOf, oidc: opts.oidc, deadline: t0 + 85000 });
+        if (b && b.reply) {
+          return {
+            reply: b.reply, model: b.model, drafts: b.drafts, trace: b.trace, timings, provider: "backup",
+            contents: [...opts.history, { role: "user", parts: [{ text: opts.message }] }, { role: "model", parts: [{ text: b.reply }] }],
+          };
+        }
+        if (b?.errors?.length) lastDetail = b.errors.join(" | ");
+      } catch (be) { console.error("backup llm failed", (be as Error).message); }
+    }
+    // Deterministic fallback: every LLM failed. No LLM is called on this path.
     try {
       const det = await deterministicAnswer(opts.message, asOf);
       const reply = det.reply;
@@ -211,9 +223,9 @@ export async function runCopilot(opts: { history: Content[]; message: string; as
 
 
 /** Diagnostics for /api/copilot/diag: pings every available Flash model once (tiny prompt) and reports status. No secrets returned. */
-export async function copilotDiag() {
+export async function copilotDiag(oidc?: string | null) {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return { gemini_key_present: false };
+  if (!apiKey) return { gemini_key_present: false, backup_providers: backupProviderNames(oidc) };
   const ai = new GoogleGenAI({ apiKey });
   g.__available = undefined;
   const avail = (await availableFlash(ai as unknown as ModelLister)) ?? [];
@@ -231,6 +243,6 @@ export async function copilotDiag() {
   }));
   return {
     gemini_key_present: true, configured_model: process.env.GEMINI_MODEL ?? null, default_chain: DEFAULT_CHAIN,
-    model_in_use: resolvedModel(), dead_models: Object.keys(g.__dead ?? {}).filter(isDead), available_flash: avail, pings: results,
+    backup_providers: backupProviderNames(oidc), model_in_use: resolvedModel(), dead_models: Object.keys(g.__dead ?? {}).filter(isDead), available_flash: avail, pings: results,
   };
 }

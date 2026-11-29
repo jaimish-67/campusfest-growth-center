@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const message = String(b.message ?? "").slice(0, 4000).trim();
     if (!message) throw new Error("message required");
     try {
-      return await runCopilot({ history: (b.history as never) ?? [], message, asOf: b.asOf as string, page: b.page as string });
+      return await runCopilot({ history: (b.history as never) ?? [], message, asOf: b.asOf as string, page: b.page as string, oidc: req.headers.get("x-vercel-oidc-token") });
     } catch (e) {
       console.error("copilot error", (e as Error).message);
       return { error: "llm_error", retryable: true, reply: "The copilot could not reach the AI model just now. Please press Retry in a few seconds.", contents: b.history ?? [], drafts: [], trace: [] };

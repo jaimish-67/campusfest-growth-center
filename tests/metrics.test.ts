@@ -189,8 +189,8 @@ async function main() {
   await test("agent loop (mock LLM): tool calls run server-side, drafts returned, history kept, missing key handled", async () => {
     const saved = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;
-    const nokey = await runCopilot({ history: [], message: "hi" });
-    assert.equal(nokey.error, "missing_key");
+    const nokey = await runCopilot({ history: [], message: "what are the KPIs?", noBackup: true });
+    assert.equal((nokey as { fallback?: boolean }).fallback, true); // no Gemini key, no backup: data-only answer
     if (saved) process.env.GEMINI_API_KEY = saved;
     const script = [
       { role: "model", parts: [{ functionCall: { name: "get_kpis", args: {} } }] },
